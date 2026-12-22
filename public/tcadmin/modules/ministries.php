@@ -5,7 +5,7 @@ return ['kind' => 'crud', 'title' => 'Ministries', 'singular' => 'Ministry', 'ta
     'fields' => [
         'name' => ['label' => 'Name', 'type' => 'text', 'l' => true, 'required' => true, 'max' => 120],
         'summary' => ['label' => 'One-line summary', 'type' => 'text', 'l' => true, 'max' => 250],
-        'body' => ['label' => 'Description', 'type' => 'rich', 'l' => true],
+        'body' => ['label' => 'Description', 'type' => 'rich', 'l' => true, 'help' => 'Text above the first quotation stands beside the picture. The quotation gets its own dark band, with its last line as the source. Everything after it follows below.'],
         'image' => ['label' => 'Picture', 'type' => 'image'],
         'leader_name' => ['label' => 'Leader', 'type' => 'text', 'max' => 120],
         'slug' => ['label' => 'Web address', 'type' => 'slug', 'help' => 'Leave empty to make it from the name.'],

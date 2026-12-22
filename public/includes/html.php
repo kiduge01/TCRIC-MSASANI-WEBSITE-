@@ -76,6 +76,18 @@ function rich(string $html): string
     return preg_replace_callback('~<img([^>]*?)src="([^"]+)"~i', static fn($m) => '<img loading="lazy"' . $m[1] . 'src="' . e(media_url(html_entity_decode($m[2]))) . '"', $html);
 }
 
+/** Splits rich text at its first quotation: [before, quotation, source of the quotation, after]. The last of several quotation lines is the source. */
+function split_quote(string $html): array
+{
+    if (!preg_match('~^(.*?)((?:<blockquote>.*?</blockquote>\s*)+)(.*)$~s', $html, $m)) {
+        return [$html, '', '', ''];
+    }
+    preg_match_all('~<blockquote>(.*?)</blockquote>~s', $m[2], $q);
+    $lines = array_values(array_filter(array_map(static fn($x) => trim(html_entity_decode(strip_tags($x), ENT_QUOTES | ENT_HTML5)), $q[1])));
+    $source = count($lines) > 1 ? array_pop($lines) : '';
+    return [$m[1], implode(' ', $lines), $source, $m[3]];
+}
+
 /** Rich text where every Heading 3 becomes a point that opens and closes. Text without headings prints as usual. */
 function fold(string $html): string
 {

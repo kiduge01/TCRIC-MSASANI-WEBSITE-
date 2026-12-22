@@ -412,6 +412,10 @@ aside.panel h2:first-child{margin-top:0}
 .prose a{color:var(--link)}
 .prose strong{color:var(--ink)}
 .prose img{border-radius:var(--r)}
+.mverse blockquote{max-width:min(860px,100%);margin-top:0}
+.mverse blockquote p{font-size:clamp(1.45rem,3vw,2.5rem)}
+.mmore>*:first-child{margin-top:0}
+.mmore+.btns{margin-top:34px}
 .prose blockquote{padding-left:20px;border-left:4px solid var(--primary);font-size:1.18rem}
 .beliefs ul{padding:0;list-style:none}
 .beliefs li{padding:20px 24px;border-radius:14px;background:#fff}
