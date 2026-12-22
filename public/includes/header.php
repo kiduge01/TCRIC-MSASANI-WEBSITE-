@@ -28,8 +28,9 @@ $nav = [
     'services' => t('nav_services'),
     'sermons' => t('nav_sermons'),
     'events' => t('nav_events'),
-    'news' => [t('nav_more'), ['news' => t('nav_news'), 'articles' => t('nav_articles'), 'books' => t('nav_books'), ...(has_albums() ? ['gallery' => t('nav_gallery')] : []), 'give' => t('nav_give'), 'appointment' => t('nav_appointment'), 'app' => t('nav_app')]],
+    'news' => [t('nav_more'), ['news' => t('nav_news'), 'articles' => t('nav_articles'), 'books' => t('nav_books'), ...(has_albums() ? ['gallery' => t('nav_gallery')] : []), 'give' => t('nav_give'), 'appointment' => t('nav_appointment')]],
     'contact' => t('nav_contact'),
+    'app' => t('nav_app'),
 ];
 $hex = static fn(string $k, string $d): string => preg_match('/^#[0-9a-f]{6}$/i', setting($k)) ? setting($k) : $d;
 $churchLd = [
@@ -89,13 +90,14 @@ header('Content-Type: text/html; charset=utf-8');
         <li class="has"><button type="button" aria-expanded="false"<?= $on ? ' class="on"' : '' ?>><?= e($item[0]) ?><?= icon('down') ?></button>
           <ul><?php foreach ($item[1] as $h => $label): ?><li><a href="<?= e(url($h)) ?>"<?= $here === $h ? ' class="on" aria-current="page"' : '' ?>><?= e($label) ?></a></li><?php endforeach ?></ul></li>
         <?php else: ?>
-        <li><a href="<?= e(url($href)) ?>"<?= $here === $href && ($href !== '' || $path === '') ? ' class="on" aria-current="page"' : '' ?>><?= e($item) ?></a></li>
+        <li<?= $href === 'app' ? ' class="navapp" data-install' : '' ?>><a href="<?= e(url($href)) ?>"<?= $href === 'app' ? ' data-app-open' : '' ?><?= $here === $href && ($href !== '' || $path === '') ? ' class="on" aria-current="page"' : '' ?>><?= e($item) . ($href === 'app' ? icon('download') : '') ?></a></li>
         <?php endif ?>
       <?php endforeach ?>
       </ul>
       <?= btn(url('prayer'), t('nav_prayer'), 'navcta') ?>
     </nav>
     <div class="tools">
+      <a class="appbtn" href="<?= e(url('app')) ?>" data-app-open data-install><?= icon('download') ?><span><?= e(t('nav_app')) ?></span></a>
       <a class="round" href="<?= e(url('search')) ?>" aria-label="<?= e(t('search')) ?>"><?= icon('search') ?></a>
       <div class="langs" role="group" aria-label="<?= e(t('language')) ?>"><a href="<?= e($langUrl('en')) ?>" hreflang="en" lang="en" aria-label="English"<?= lang() === 'en' ? ' aria-current="true"' : '' ?>>EN</a><a href="<?= e($langUrl('sw')) ?>" hreflang="sw" lang="sw" aria-label="Kiswahili"<?= lang() === 'sw' ? ' aria-current="true"' : '' ?>>SW</a></div>
       <?= btn(url('prayer'), t('nav_prayer'), 'topcta') ?>

@@ -36,6 +36,7 @@
   </div>
 </footer>
 <a class="wafab" href="<?= e(whatsapp_url(t('contact_wa_msg'))) ?>" target="_blank" rel="noopener" aria-label="<?= e(t('whatsapp_us')) ?>"><?= icon('whatsapp') ?></a>
+<?php require ROOT . '/includes/app-popup.php' ?>
 <script src="<?= e(asset('assets/js/main.js')) ?>" data-sw="<?= e(url('sw.js')) ?>" defer></script>
 </body>
 </html>

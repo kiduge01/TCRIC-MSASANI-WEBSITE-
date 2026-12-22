@@ -110,10 +110,12 @@ function editor_pages(): array
         'app' => ['Install the app', 'app', [
             'Top of the page' => $t(['nav_app' => 'Page title']) + $app,
             'Steps, one on each line' => $t(['app_steps_title' => 'Small label', 'app_android' => 'Android, heading', 'app_android_steps' => 'Android, steps', 'app_iphone' => 'iPhone, heading', 'app_iphone_steps' => 'iPhone, steps', 'app_computer' => 'Computer, heading', 'app_computer_steps' => 'Computer, steps', 'app_inside' => 'Note below']),
+            'Sharing, also in the popup' => $t(['app_share_title' => 'Heading', 'app_share_text' => 'Text', 'app_copy' => 'Copy button', 'app_send' => 'WhatsApp button']),
+            'Popup of the Install app button' => $t(['app_popup' => 'Text']),
         ], []],
         'common' => ['Menu and bottom of every page', '', [
             'Menu' => $t(['nav_home' => 'Home', 'nav_about' => 'About (opens a list)', 'nav_about_us' => 'About us', 'nav_pastor' => 'Pastor and leaders', 'nav_ministries' => 'Ministries', 'nav_testimonies' => 'Testimonies', 'nav_services' => 'Service times', 'nav_sermons' => 'Sermons', 'nav_events' => 'Events',
-                'nav_more' => 'More (opens a list)', 'nav_news' => 'News', 'nav_articles' => 'Articles', 'nav_books' => 'Books', 'nav_gallery' => 'Gallery', 'nav_give' => 'Give', 'nav_appointment' => 'Appointments', 'nav_app' => 'Install the app', 'nav_contact' => 'Contact', 'nav_prayer' => 'Prayer button']),
+                'nav_more' => 'More (opens a list)', 'nav_news' => 'News', 'nav_articles' => 'Articles', 'nav_books' => 'Books', 'nav_gallery' => 'Gallery', 'nav_give' => 'Give', 'nav_appointment' => 'Appointments', 'nav_contact' => 'Contact', 'nav_app' => 'Install app, also the button at the top', 'nav_prayer' => 'Prayer button']),
             'Bottom of the page' => $t(['news_letter_title' => 'Newsletter, heading', 'news_letter_hint' => 'Newsletter, box']) + $s('footer_text') + $t(['footer_links' => 'First list', 'footer_connect' => 'Second list', 'footer_times' => 'Service times', 'footer_location' => 'Location', 'rights' => 'Last line']),
         ], []],
     ];

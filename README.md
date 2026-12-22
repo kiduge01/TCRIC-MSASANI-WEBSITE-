@@ -98,7 +98,7 @@ Most boxes come in pairs, English and Kiswahili. If the Kiswahili box is empty, 
 
 **Appointments.** Visitors ask on the Appointments page. Open *Appointments* in the admin, give a day, time and place, or decline. The website then prepares a polite message in the visitor's language. You send it yourself with WhatsApp, SMS, email or a call, then press *I have told them*. The website does not send it by itself.
 
-**The app.** Visitors install the website from the *Install the app* page. This works only when the site has a secure address (https), so do step 6 above first.
+**The app.** Visitors press *Install app* at the top of every page. Where the browser allows it, the app installs straight away; otherwise a popup shows the steps for computer, Android and iPhone, with a QR code and a link to share. The button goes away on devices that have the app. The QR code is made by the website from `BASE_URL` in `.env`, so fill that in. This works only when the site has a secure address (https), so do step 6 above first.
 
 ## 6. Backups and problems
 

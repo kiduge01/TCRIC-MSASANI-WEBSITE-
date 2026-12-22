@@ -302,3 +302,21 @@ function has_albums(): bool
     static $n = null;
     return $n ??= (bool) val('SELECT COUNT(*) FROM gallery_albums WHERE is_active = 1');
 }
+
+const APP_DEVICES = ['computer', 'android', 'iphone'];
+
+/** How to install on one kind of device. Words in "quotes" are what the visitor sees on the screen, so they are bold. */
+function app_steps(string $device): string
+{
+    $steps = array_filter(array_map('trim', explode("\n", t("app_{$device}_steps"))));
+    return '<ol class="steps">' . implode('', array_map(static fn($s) => '<li><span>' . preg_replace('/&quot;(.+?)&quot;/', '<b>$1</b>', e($s)) . '</span></li>', $steps)) . '</ol>';
+}
+
+/** QR code and link, to pass the app on to other people. */
+function app_share(): string
+{
+    $link = abs_url('app');
+    return '<div class="appshare"><img src="' . e(url('app-qr.svg')) . '" alt="' . e(t('app_qr')) . '" width="132" height="132" loading="lazy"><div><h3>' . e(t('app_share_title')) . '</h3><p>' . e(t('app_share_text')) . '</p><p class="applinks">'
+        . '<button type="button" data-copy="' . e($link) . '" data-done="' . e(t('copied')) . '">' . icon('link') . '<span>' . e(t('app_copy')) . '</span></button>'
+        . '<a href="https://wa.me/?text=' . rawurlencode(setting('church_name') . ' ' . $link) . '" target="_blank" rel="noopener">' . icon('whatsapp') . '<span>' . e(t('app_send')) . '</span></a></p></div></div>';
+}

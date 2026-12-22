@@ -209,17 +209,48 @@
     installed(false);
     now.forEach(b => { b.hidden = false; b.nextElementSibling?.classList.add('second'); });
   });
-  now.forEach(b => b.addEventListener('click', async () => {
-    if (!ask) return;
-    ask.prompt();
-    await ask.userChoice;
+  const install = async () => { // true once the browser has taken care of it
+    if (!ask) return false;
+    const q = ask;
     ask = null; // the question can be asked once; the written steps stay
     now.forEach(x => { x.hidden = true; x.nextElementSibling?.classList.remove('second'); });
-  }));
+    q.prompt();
+    return (await q.userChoice)?.outcome === 'accepted';
+  };
+  now.forEach(b => b.addEventListener('click', install));
   addEventListener('appinstalled', () => { memo(true); installed(true); });
   const ua = navigator.userAgent;
   const mine = /android/i.test(ua) ? 'android' : /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1) ? 'iphone' : 'computer';
   $(`[data-device=${mine}]`)?.classList.add('mine');
+  const pop = $('[data-app-box]');
+  if (pop?.showModal) {
+    const tabs = $$('[role=tab]', pop);
+    const pick = tab => tabs.forEach(o => {
+      o.setAttribute('aria-selected', o === tab);
+      o.tabIndex = o === tab ? 0 : -1;
+      document.getElementById(o.getAttribute('aria-controls')).hidden = o !== tab;
+    });
+    pick($(`[data-tab=${mine}]`, pop));
+    tabs.forEach((o, i) => {
+      o.addEventListener('click', () => pick(o));
+      o.addEventListener('keydown', ev => {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
+        if (!step) return;
+        const to = tabs[(i + step + tabs.length) % tabs.length];
+        pick(to);
+        to.focus();
+      });
+    });
+    $$('[data-app-open]').forEach(a => a.addEventListener('click', async ev => {
+      if (ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+      ev.preventDefault();
+      if (await install()) return;
+      setMenu(false);
+      pop.showModal();
+    }));
+    $('[data-app-close]', pop).addEventListener('click', () => pop.close());
+    pop.addEventListener('click', ev => ev.target === pop && pop.close());
+  }
 
   /* Copy link */
   $$('[data-copy]').forEach(b => b.addEventListener('click', async () => {

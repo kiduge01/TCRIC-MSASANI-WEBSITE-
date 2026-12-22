@@ -18,6 +18,7 @@ RewriteRule \.(sql|md|log|bak|ini|example|yml)$ - [F,L,NC]
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
 RewriteRule ^robots\.txt$ robots.php [L]
 RewriteRule ^favicon\.ico$ site-icon.php?size=32 [L]
+RewriteRule ^app-qr\.svg$ app-qr.php [L]
 RewriteRule ^manifest\.webmanifest$ manifest.php [L]
 RewriteRule ^site-icon-(32|180|192|512)\.png$ site-icon.php?size=$1 [L]
 

@@ -87,15 +87,23 @@ p{text-wrap:pretty}
 .tools{display:flex;align-items:center;gap:10px}
 .round{display:grid;place-items:center;width:44px;height:44px;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:none;color:#fff}
 .round:hover{background:rgba(255,255,255,.12)}
+.appbtn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 17px;border-radius:99px;background:#fff;color:#17090c;font-weight:700;font-size:.95rem;text-decoration:none;white-space:nowrap}
+.appbtn:hover{background:color-mix(in srgb,#fff 84%,var(--primary))}
+.appbtn .ic{width:18px;height:18px;color:var(--primary)}
 .langs{display:flex;padding:3px;border:1px solid rgba(255,255,255,.2);border-radius:99px;font-size:.84rem;font-weight:700}
 .langs a{display:grid;place-items:center;min-width:38px;height:36px;border-radius:99px;text-decoration:none}
 .langs [aria-current]{background:#fff;color:#000}
 .burger,.burger .ic:last-child{display:none}
 @media(min-width:1181px){
+  .navapp{display:none}
   .nav li ul{position:absolute;top:100%;left:0;display:block;min-width:220px;padding:10px;border-radius:16px;background:#140c0d;border:1px solid rgba(255,255,255,.12);opacity:0;visibility:hidden;transform:translateY(8px);transition:.22s}
   .nav li:hover>ul,.nav [aria-expanded=true]+ul{opacity:1;visibility:visible;transform:none}
 }
 @media(min-width:1181px){.nav a:not(.btn),.nav li button{padding-inline:clamp(6px,.75vw,12px)}}
+@media(max-width:1540px) and (min-width:1181px){
+  .bar{gap:14px}.tools{gap:7px}.tools .btn,.appbtn{padding-inline:15px}
+  .nav a:not(.btn),.nav li button{padding-inline:clamp(4px,.42vw,7px);font-size:.95rem}
+}
 @media(max-width:1340px) and (min-width:1181px){.topcta{display:none}}
 @media(max-width:1180px){
   .burger{display:grid}
@@ -119,8 +127,18 @@ p{text-wrap:pretty}
   .bar{gap:10px}.brand{gap:10px;font-size:.98rem}.bname small{font-size:.7rem}
   .brand img,.site-head.small .brand img{height:clamp(55px,calc(var(--logo-h)*.74),65px)}
   .site-head.small .brand img{height:55px}
-  .tools{gap:7px}.tools>a.round{display:none}
+  .tools{gap:6px}.tools>a.round{display:none}
 }
+/* phones: the switch shows only the other language, so the Install button fits */
+@media(max-width:480px){
+  .langs{padding:0}.langs a{min-width:42px;height:42px}.langs [aria-current]{display:none}
+  .appbtn{gap:5px;padding:8px 12px;font-size:.85rem}.appbtn .ic{width:16px;height:16px}
+}
+@media(max-width:400px){
+  .bar{width:calc(100% - 32px);gap:8px}.brand img,.site-head.small .brand img{height:55px}
+  .appbtn{padding-inline:11px}
+}
+@media(max-width:355px){.appbtn{width:44px;padding:0;justify-content:center}.appbtn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 /* the logo already says TCRIC, so the name beside it gives way when space is short */
 @media(max-width:560px),(min-width:1181px) and (max-width:1540px){.bname{display:none}}
 
@@ -509,7 +527,34 @@ article>.wrap .cover img{width:100%;aspect-ratio:16/9;object-fit:cover;border-ra
 .apps span img{max-width:none}
 .apps i,.apps img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:24%;background:rgba(255,255,255,.15)}
 .apps span img{margin-bottom:5px;box-shadow:0 0 0 3px #fff}
-.devices ol{display:grid;gap:12px;margin:0;padding-left:22px}
+.steps{display:grid;gap:14px;margin:0;padding:0;list-style:none;counter-reset:n}
+.steps li{display:flex;gap:14px;counter-increment:n}
+.steps li::before{content:counter(n);flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--primary);color:#fff;font-size:.92rem;font-weight:700}
+.steps span{padding-top:2px}
+.appdlg{width:min(540px,100% - 28px);max-height:min(94dvh,860px);margin:auto;padding:0;border:0;border-radius:26px;background:#fff;color:#2b2324;box-shadow:0 30px 90px rgba(0,0,0,.6);overflow:auto;overscroll-behavior:contain}
+.appdlg::backdrop{background:rgba(5,3,4,.66);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+.appdlg[open]{animation:pop .28s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(18px)}}
+html:has(.appdlg[open]){overflow:hidden}
+.appdlg header{display:flex;align-items:center;gap:15px;padding:20px 22px;color:#fff;background:radial-gradient(90% 160% at 100% 100%,color-mix(in srgb,var(--primary) 70%,transparent),transparent),var(--dark)}
+.appdlg header img{flex:none;border-radius:15px;box-shadow:0 0 0 1px rgba(255,255,255,.28)}
+.appdlg header p{color:var(--accent);font-weight:650;line-height:1.3}
+.appdlg h2{font-size:1.65rem}
+.appdlg .round{margin-left:auto;flex:none}
+.appdlg-in{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:22px}
+.tabs{display:flex;gap:4px;padding:5px;border-radius:16px;background:#f0e9ea}
+.tabs button{flex:1 1 auto;min-height:46px;padding:8px 6px;border:0;border-radius:12px;background:none;color:#5b4d4f;font-weight:650;white-space:nowrap}
+.tabs [aria-selected=true]{background:#fff;color:var(--primary);box-shadow:0 2px 8px rgba(0,0,0,.13)}
+.appshare{display:flex;align-items:center;gap:20px;color:#2b2324}
+.appdlg .appshare{padding-top:20px;border-top:1px solid #e6dcdd}
+.narrow>.appshare{padding:26px;border-radius:var(--r);background:#fff}
+.appshare>img{flex:none;width:132px;height:132px;border-radius:10px}
+.appshare h3{font-size:1.2rem}
+.appshare h3+p{margin-top:5px}
+.applinks{display:flex;flex-wrap:wrap;gap:2px 18px;margin-top:6px}
+.applinks button,.applinks a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;color:var(--primary);font-weight:650;text-decoration:none}
+.applinks .ic{width:20px;height:20px}
+@media(max-width:480px){.appdlg{font-size:.96rem;line-height:1.5}.tabs button{padding-inline:2px;font-size:clamp(.78rem,3.9vw,.92rem)}.appdlg header{padding:16px}.appdlg-in{padding:18px 16px;gap:17px}.appshare{gap:14px}.appshare>img{width:112px;height:112px}.narrow>.appshare{padding:18px}}
 .devices .mine{border-color:var(--accent);background:linear-gradient(150deg,color-mix(in srgb,var(--primary) 60%,transparent),rgba(255,255,255,.05));order:-1}
 .howto.second{background:transparent;border-color:currentColor;color:var(--ink)}
 @media(max-width:800px){.appbox{grid-template-columns:1fr}.phone{aspect-ratio:9/11}}
