@@ -129,3 +129,21 @@ UPDATE pages SET body_en = REPLACE(body_en, '<h3>Mobile money</h3><p>The church 
 DELETE FROM settings WHERE skey IN ('pastor_face', 'home_welcome_image');
 DELETE FROM media WHERE path = 'assets/img/pastor-face.jpg';
 INSERT IGNORE INTO settings (skey, svalue) VALUES ('update_layout', '1');
+
+-- 12. The church's own department names: CA's (Youth), WWK (Women), CMF (Men). Only where the first wording is still there, so your own changes stay.
+UPDATE ministries SET name_en = 'CMF (Men)' WHERE name_en = 'Men' AND slug = 'men';
+UPDATE ministries SET name_sw = 'CMF (Wanaume)' WHERE name_sw = 'Wanaume' AND slug = 'men';
+UPDATE ministries SET body_en = '<p>CMF, our men''s ministry, encourages men to lead with integrity at home, at work and in the church.</p><p>Contact the church office to find out when the men meet next.</p>' WHERE body_en = '<p>The men''s ministry encourages men to lead with integrity at home, at work and in the church.</p><p>Contact the church office to find out when the men meet next.</p>' AND slug = 'men';
+UPDATE ministries SET body_sw = '<p>CMF, huduma yetu ya wanaume, huwatia moyo wanaume kuongoza kwa uadilifu nyumbani, kazini na kanisani.</p><p>Wasiliana na ofisi ya kanisa kujua lini wanaume watakutana tena.</p>' WHERE body_sw = '<p>Huduma ya wanaume huwatia moyo wanaume kuongoza kwa uadilifu nyumbani, kazini na kanisani.</p><p>Wasiliana na ofisi ya kanisa kujua lini wanaume watakutana tena.</p>' AND slug = 'men';
+UPDATE ministries SET name_en = 'WWK (Women)' WHERE name_en = 'Women' AND slug = 'women';
+UPDATE ministries SET name_sw = 'WWK (Wanawake)' WHERE name_sw = 'Wanawake' AND slug = 'women';
+UPDATE ministries SET body_en = '<p>WWK, our women''s ministry, is a place to pray, study the Bible and carry one another''s burdens.</p><p>Join us at the WWK Service on Tuesday.</p>' WHERE body_en = '<p>The women''s ministry is a place to pray, study the Bible and carry one another''s burdens.</p><p>Join us at the Women Service on Tuesday.</p>' AND slug = 'women';
+UPDATE ministries SET body_sw = '<p>WWK, huduma yetu ya wanawake, ni mahali pa kuomba, kujifunza Biblia na kubebeana mizigo.</p><p>Karibu kwenye Ibada ya WWK siku ya Jumanne.</p>' WHERE body_sw = '<p>Huduma ya wanawake ni mahali pa kuomba, kujifunza Biblia na kubebeana mizigo.</p><p>Karibu kwenye Ibada ya Wanawake siku ya Jumanne.</p>' AND slug = 'women';
+UPDATE ministries SET name_en = 'CA''s (Youth)' WHERE name_en = 'Youth' AND slug = 'youth';
+UPDATE ministries SET name_sw = 'CA''s (Vijana)' WHERE name_sw = 'Vijana' AND slug = 'youth';
+UPDATE ministries SET body_en = '<p>CA''s, our youth ministry, helps young people know Christ, use their gifts and stand firm in their faith.</p><p>Join us at the CA''s Service on Monday.</p>' WHERE body_en = '<p>The youth ministry helps young people know Christ, use their gifts and stand firm in their faith.</p><p>Join us at the Youth Service on Monday.</p>' AND slug = 'youth';
+UPDATE ministries SET body_sw = '<p>CA''s, huduma yetu ya vijana, huwasaidia vijana kumjua Kristo, kutumia karama zao na kusimama imara katika imani.</p><p>Karibu kwenye Ibada ya CA''s siku ya Jumatatu.</p>' WHERE body_sw = '<p>Huduma ya vijana huwasaidia vijana kumjua Kristo, kutumia karama zao na kusimama imara katika imani.</p><p>Karibu kwenye Ibada ya Vijana siku ya Jumatatu.</p>' AND slug = 'youth';
+UPDATE services_timetable SET name_en = 'CA''s Service (Youth)' WHERE name_en = 'Youth Service';
+UPDATE services_timetable SET name_sw = 'Ibada ya CA''s (Vijana)' WHERE name_sw = 'Ibada ya Vijana';
+UPDATE services_timetable SET name_en = 'WWK Service (Women)' WHERE name_en = 'Women Service';
+UPDATE services_timetable SET name_sw = 'Ibada ya WWK (Wanawake)' WHERE name_sw = 'Ibada ya Wanawake';
