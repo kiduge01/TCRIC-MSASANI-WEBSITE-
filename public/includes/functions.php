@@ -344,7 +344,7 @@ function special_when(array $x): string
 function service_time(array $s): string
 {
     if (!$s['start_time']) {
-        return t('time_tbc');
+        return l($s, 'time_text') ?: t('time_tbc'); // words such as "After the Prayer Service"
     }
     return format_time($s['start_time']) . ($s['end_time'] ? ' – ' . format_time($s['end_time']) : '');
 }

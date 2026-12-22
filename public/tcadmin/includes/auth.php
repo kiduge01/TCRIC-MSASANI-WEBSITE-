@@ -121,7 +121,7 @@ function launch_tasks(): array
     $all = [
         ['settings', BASE_URL === '', 'Put the website address in the .env file (BASE_URL), so that password-reset emails work', ''],
         ['settings', !is_https() && !in_array(strtok($_SERVER['HTTP_HOST'] ?? '', ':'), ['localhost', '127.0.0.1'], true), 'Turn on the secure address, https: when your SSL certificate works, write FORCE_HTTPS=yes in the .env file. Visitors cannot install the app without it', ''],
-        ['timetable', (bool) val('SELECT COUNT(*) FROM services_timetable WHERE is_active = 1 AND start_time IS NULL'), 'Add the start and end times of the weekday services', admin_url('timetable')],
+        ['timetable', (bool) array_filter(timetable(), static fn($s) => !$s['start_time'] && ($s['time_text_en'] ?? '') === ''), 'Add the start and end times of the weekday services', admin_url('timetable')],
         ['pastor', str_contains(setting('pastor_photo'), 'unsplash.com'), 'Upload the real photo of the senior pastor (a stock photo is showing now)', admin_url('pastor')],
         ['pastor', mb_strlen(setting('pastor_bio_en')) < 250, "Write the pastor's profile, and ask for approval of the welcome message", admin_url('pastor')],
         ['settings', setting('email') === '', 'Add the church email address', admin_url('settings') . '#contact'],
