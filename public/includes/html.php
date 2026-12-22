@@ -320,3 +320,28 @@ function app_share(): string
         . '<button type="button" data-copy="' . e($link) . '" data-done="' . e(t('copied')) . '">' . icon('link') . '<span>' . e(t('app_copy')) . '</span></button>'
         . '<a href="https://wa.me/?text=' . rawurlencode(setting('church_name') . ' ' . $link) . '" target="_blank" rel="noopener">' . icon('whatsapp') . '<span>' . e(t('app_send')) . '</span></a></p></div></div>';
 }
+
+/**
+ * The picture an icon is made from, and how much of the square it fills. A favicon from the admin is always used whole.
+ * Otherwise an uploaded logo is used, or the supplied logo: complete on phones, and only its cross in the browser tab, where the letters cannot be read.
+ * $safe leaves room for phones that cut icons into a circle.
+ */
+function icon_source(int $size, bool $safe = false): array
+{
+    $ours = str_starts_with(setting('site_logo'), 'assets/');
+    $drawn = $size < 100 ? 'icon-512.png' : ($safe ? 'app-icon-safe.png' : 'app-icon.png');
+    foreach ([[setting('favicon'), $safe ? 0.74 : 1.0], [$ours ? "assets/img/$drawn" : '', 1.0], [setting('site_logo_png'), $safe ? 0.64 : 0.86], ['assets/img/logo-512.png', $safe ? 0.64 : 0.86]] as [$file, $fill]) {
+        if ($file !== '' && preg_match('~^(uploads|assets/img)/[\w/.\-]+\.(png|jpe?g|webp)$~', $file) && !str_contains($file, '..') && is_file(ROOT . "/$file")) {
+            break;
+        }
+    }
+    return [$file, $fill];
+}
+
+/** Address of an icon. It changes when the picture changes, because installed apps keep an icon until its address is new. */
+function icon_url(int $size, bool $safe = false): string
+{
+    [$file] = icon_source($size, $safe);
+    $v = hash('crc32b', $file . filesize(ROOT . "/$file") . setting('color_dark'));
+    return url($safe ? "site-icon.php?size=$size&safe=1&v=$v" : "site-icon-$size.png?v=$v");
+}

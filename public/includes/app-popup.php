@@ -1,6 +1,6 @@
 <?php /** The "Install app" popup: steps for each device and a way to share. Opened by every link with data-app-open. */ ?>
 <dialog class="appdlg" data-app-box aria-labelledby="appdlg-title">
-  <header><img src="<?= e(url('site-icon-192.png')) ?>" alt="" width="60" height="60" loading="lazy"><div><p><?= e(setting('church_short')) ?></p><h2 id="appdlg-title"><?= e(t('app_install')) ?></h2></div>
+  <header><img src="<?= e(icon_url(192)) ?>" alt="" width="72" height="72" loading="lazy"><div><p><?= e(setting('church_short')) ?></p><h2 id="appdlg-title"><?= e(t('app_install')) ?></h2></div>
     <button type="button" class="round" data-app-close aria-label="<?= e(t('close')) ?>"><?= icon('close') ?></button></header>
   <div class="appdlg-in">
     <p><?= e(t('app_popup')) ?></p>

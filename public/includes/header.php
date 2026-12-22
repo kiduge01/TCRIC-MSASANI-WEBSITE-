@@ -65,8 +65,8 @@ header('Content-Type: text/html; charset=utf-8');
 <meta name="twitter:description" content="<?= e($desc) ?>">
 <meta name="twitter:image" content="<?= e($ogImage) ?>">
 <meta name="theme-color" content="<?= e($hex('color_dark', '#050304')) ?>">
-<link rel="icon" href="<?= e(url('site-icon-32.png')) ?>" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="<?= e(url('site-icon-180.png')) ?>">
+<link rel="icon" href="<?= e(icon_url(32)) ?>" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="<?= e(icon_url(180)) ?>">
 <link rel="manifest" href="<?= e(url('manifest.webmanifest')) ?>">
 <link rel="preload" href="<?= e(url('assets/fonts/antonio-700.woff2')) ?>" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="<?= e(url('assets/fonts/dm-sans.woff2')) ?>" as="font" type="font/woff2" crossorigin>
