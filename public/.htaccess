@@ -1,0 +1,63 @@
+# TCRIC website: clean addresses, protection and speed
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# An address that somebody typed with /public/ in it goes to the normal address
+RewriteCond %{THE_REQUEST} \s([^\s?]*?)/public(/[^\s?]*)?[?\s]
+RewriteRule ^ %1%2 [R=301,L,NE]
+
+# Private files and folders
+RewriteRule ^(config|includes|lang)(/|$) - [F,L]
+RewriteRule ^tcadmin/(includes|modules)(/|$) - [F,L]
+RewriteRule (^|/)\.(?!well-known/) - [F,L]
+RewriteRule \.(sql|md|log|bak|ini|example|yml)$ - [F,L,NC]
+
+# Site files
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+RewriteRule ^robots\.txt$ robots.php [L]
+RewriteRule ^favicon\.ico$ site-icon.php?size=32 [L]
+RewriteRule ^manifest\.webmanifest$ manifest.php [L]
+RewriteRule ^site-icon-(32|180|192|512)\.png$ site-icon.php?size=$1 [L]
+
+# Pages with their own address, such as /news/church-anniversary-2026
+RewriteRule ^news/([a-z0-9-]+)/?$ news-single.php?slug=$1 [L,QSA]
+RewriteRule ^articles/([a-z0-9-]+)/?$ article-single.php?slug=$1 [L,QSA]
+RewriteRule ^sermons/([a-z0-9-]+)/?$ sermon-single.php?slug=$1 [L,QSA]
+RewriteRule ^ministries/([a-z0-9-]+)/?$ ministry-single.php?slug=$1 [L,QSA]
+RewriteRule ^events/([a-z0-9-]+)\.ics$ event-single.php?slug=$1&ics=1 [L,QSA]
+RewriteRule ^events/([a-z0-9-]+)/?$ event-single.php?slug=$1 [L,QSA]
+RewriteRule ^gallery/([a-z0-9-]+)/?$ gallery-album.php?slug=$1 [L,QSA]
+RewriteRule ^(about|pastor|services|ministries|sermons|news|articles|books|events|gallery|prayer|testimonies|give|contact|appointment|app|search|newsletter)/?$ $1.php [L,QSA]
+
+# Everything else that does not exist
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ 404.php [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "SAMEORIGIN"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json image/svg+xml application/xml text/plain
+</IfModule>
+
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType image/jpeg "access plus 1 month"
+ExpiresByType image/png "access plus 1 month"
+ExpiresByType image/webp "access plus 1 month"
+ExpiresByType image/svg+xml "access plus 1 week"
+ExpiresByType font/woff2 "access plus 1 year"
+ExpiresByType text/css "access plus 1 year"
+ExpiresByType application/javascript "access plus 1 year"
+ExpiresByType text/javascript "access plus 1 year"
+</IfModule>
+AddType font/woff2 .woff2
+AddType image/webp .webp

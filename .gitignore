@@ -1,0 +1,11 @@
+# Passwords and server settings
+.env
+
+# Pictures and files uploaded in the admin live on the server only
+/public/uploads/*
+!/public/uploads/.htaccess
+
+error_log
+*.log
+*.zip
+.DS_Store
