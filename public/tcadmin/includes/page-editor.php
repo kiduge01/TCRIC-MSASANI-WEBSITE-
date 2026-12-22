@@ -84,7 +84,7 @@ function editor_pages(): array
             'Top of the page' => $t(['services_title' => 'Page title', 'services_label' => 'Small label', 'services_heading' => 'Heading', 'services_intro' => 'Text', 'timetable_intro' => 'Text about the time']),
             'Contact' => $contact + $t(['directions' => 'Button']),
         ], ['timetable', 'special']],
-        'ministries' => ['Ministries', 'ministries', $list('nav_ministries', $top('ministries', 'label title intro')), ['ministries']],
+        'ministries' => ['Ministries', 'ministries', $list('nav_ministries', $top('ministries', 'label title intro')) + ['Zones (on the page of the zones)' => $top('zones', 'label title intro')], ['ministries', 'zones']],
         'sermons' => ['Sermons', 'sermons', $list('nav_sermons', $top('sermon', 'label') + $t(['sermon_all' => 'Heading']) + $s('live_image'), ['live_title' => 'Watch live, heading', 'live_text' => 'Watch live, text', 'sermon_channel' => 'YouTube button', 'filter' => 'Filter button']), ['sermons']],
         'news' => ['News', 'news', $list('nav_news', $top('news')), ['news', 'categories']],
         'articles' => ['Articles', 'articles', $list('nav_articles', $top('articles')), ['articles', 'categories']],

@@ -40,8 +40,14 @@ In both cases, open *Settings* in File Manager and tick **Show Hidden Files**, o
 ### Step 3. Create the database
 Open *MySQL Databases*. Create a database, create a user with a strong password, add the user to the database and tick *All Privileges*. Then open *phpMyAdmin*, click the new database, choose *Import* and select `database/database.sql` (it is in the zip). Import it once only: importing again replaces everything with the first content.
 
+**Use a new, empty database.** `database.sql` first deletes tables such as `users`, `events` and `settings`. In the database of another website or of your church management system, it would destroy that data.
+
 ### Step 4. Fill in `.env`
 In `public_html`, copy `.env.example` and name the copy `.env`. Edit it: the three `DB_` lines, `BASE_URL`, `MAIL_FROM`, and your own `ADMIN_EMAIL` and `ADMIN_PASSWORD`. This file never goes to GitHub.
+
+An `.env` file from an older website works too, if it lies next to the folder `public`. These names mean the same: `DB_SERVER`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, and `APP_URL` or `SITE_URL` for `BASE_URL`. If something is missing, the website says which line.
+
+Do not type the database details into `public/config/config.php`. If you already did, the deployment from GitHub keeps your old file as `config.server.php` and the website goes on working, but the zip replaces it. Move the details to `.env` as soon as you can.
 
 ### Step 5. Sign in
 Open `https://yourdomain/tcadmin` and sign in with the email and password you wrote in `.env`. You must choose a new password straight away. Then empty the two `ADMIN_` lines in `.env`.
@@ -86,6 +92,7 @@ Please also read the vision, mission and welcome message, which are drafts. What
 | Which homepage sections show | Homepage |
 | Pastor's photo, welcome message, profile | Pastor |
 | Service days and times | Service times |
+| Zones, with the names and numbers of their ushers | Zones and ushers |
 | Online prayer: Google Meet link and times | Page editor, *Prayer*, or Site settings |
 | Requests for an appointment, and what visitors can ask for | Appointments, Appointment types |
 | Christmas, a seminar week, a cancelled service | Special dates |

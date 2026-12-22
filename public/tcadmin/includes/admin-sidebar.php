@@ -2,7 +2,7 @@
 /** The admin menu. Only the modules a person may use are listed. */
 declare(strict_types=1);
 $menu = [ // group => [module => [label, icon]]
-    'Website' => ['pages' => ['Page editor', 'eye'], 'homepage' => ['Homepage', 'home'], 'slides' => ['Hero slides', 'picture'], 'pastor' => ['Pastor', 'users'], 'leaders' => ['Leaders', 'users'], 'timetable' => ['Service times', 'clock'], 'special' => ['Special dates', 'calendar'], 'ministries' => ['Ministries', 'heart'], 'scriptures' => ['Scripture of the day', 'book']],
+    'Website' => ['pages' => ['Page editor', 'eye'], 'homepage' => ['Homepage', 'home'], 'slides' => ['Hero slides', 'picture'], 'pastor' => ['Pastor', 'users'], 'leaders' => ['Leaders', 'users'], 'timetable' => ['Service times', 'clock'], 'special' => ['Special dates', 'calendar'], 'ministries' => ['Ministries', 'heart'], 'zones' => ['Zones and ushers', 'pin'], 'scriptures' => ['Scripture of the day', 'book']],
     'Publish' => ['news' => ['News', 'send'], 'articles' => ['Articles', 'book'], 'categories' => ['Categories', 'link'], 'sermons' => ['Sermons', 'music'], 'events' => ['Events', 'calendar'], 'books' => ['Books', 'book'], 'gallery' => ['Gallery', 'heart'], 'media' => ['Media library', 'download']],
     'People' => ['appointments' => ['Appointments', 'calendar'], 'apptypes' => ['Appointment types', 'link'], 'prayer' => ['Prayer requests', 'pray'], 'testimonies' => ['Testimonies', 'heart'], 'messages' => ['Messages', 'mail'], 'subscribers' => ['Subscribers', 'send']],
     'System' => ['settings' => ['Site settings', 'shield'], 'labels' => ['Text and labels', 'link'], 'users' => ['Users and roles', 'users'], 'activity' => ['Activity log', 'clock']],

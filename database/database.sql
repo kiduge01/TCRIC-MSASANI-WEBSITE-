@@ -9,7 +9,7 @@ SET FOREIGN_KEY_CHECKS = 0;
 
 DROP TABLE IF EXISTS activity_log, password_resets, login_attempts, rate_limits, subscribers, contact_messages,
   testimonies, prayer_requests, gallery_images, gallery_albums, events, books, articles, news, categories, sermons,
-  ministries, appointments, appointment_types, special_services, services_timetable, leaders, pages, scriptures, hero_slides, media, translations, settings, users, roles;
+  ministries, appointments, appointment_types, special_services, services_timetable, zone_ushers, zones, leaders, pages, scriptures, hero_slides, media, translations, settings, users, roles;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -170,6 +170,7 @@ CREATE TABLE services_timetable (
   end_time TIME NULL,
   time_text_en VARCHAR(120) NOT NULL DEFAULT '' COMMENT 'Shown when start_time is empty, such as After the Prayer Service',
   time_text_sw VARCHAR(120) NOT NULL DEFAULT '',
+  link VARCHAR(255) NOT NULL DEFAULT '' COMMENT 'Where the time leads to, such as the zones',
   description_en TEXT NULL,
   description_sw TEXT NULL,
   sort_order INT NOT NULL DEFAULT 0,
@@ -177,6 +178,31 @@ CREATE TABLE services_timetable (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   KEY idx_service_day (is_active, day_of_week, start_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE zones (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  place VARCHAR(120) NOT NULL DEFAULT '',
+  start_time TIME NULL COMMENT 'On Thursday. Empty = not shown',
+  end_time TIME NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE zone_ushers (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  zone_id INT UNSIGNED NOT NULL,
+  name VARCHAR(120) NOT NULL,
+  phone VARCHAR(30) NOT NULL DEFAULT '',
+  sort_order INT NOT NULL DEFAULT 0,
+  is_active TINYINT(1) NOT NULL DEFAULT 1 COMMENT 'Name and number are public only when 1',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY idx_usher_zone (zone_id, sort_order),
+  CONSTRAINT fk_usher_zone FOREIGN KEY (zone_id) REFERENCES zones (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE special_services (
@@ -555,16 +581,27 @@ INSERT INTO leaders (name, role_en, role_sw, bio_en, bio_sw, photo, sort_order, 
   ('Leader name', 'Church Secretary', 'Katibu wa Kanisa', '', '', '', 2, 0),
   ('Leader name', 'Church Treasurer', 'Mtunza Hazina', '', '', '', 3, 0);
 
--- Wednesday to Friday times are empty until the church confirms them
-INSERT INTO services_timetable (day_of_week, name_en, name_sw, start_time, end_time, description_en, description_sw, sort_order, time_text_en, time_text_sw) VALUES
-  (1, 'CA''s Service (Youth)', 'Ibada ya CA''s (Vijana)', '18:00:00', '19:30:00', 'Young people learn about God together, and about everyday life as young Christians.', 'Vijana hujifunza pamoja kuhusu Mungu, na kuhusu maisha ya kila siku ya kijana Mkristo.', 1, '', ''),
-  (2, 'WWK Service (Women)', 'Ibada ya WWK (Wanawake)', '18:00:00', '19:30:00', 'Women learn about God together, and share skills for life: caring for the family, cooking and more.', 'Wanawake hujifunza pamoja kuhusu Mungu, na kushirikishana stadi za maisha: malezi ya familia, mapishi na mengine.', 2, '', ''),
-  (3, 'Bible Study Service', 'Ibada ya Kujifunza Biblia', NULL, NULL, 'A deeper look at the Bible, with room for questions.', 'Kujifunza Biblia kwa kina, na nafasi ya kuuliza maswali.', 3, '', ''),
-  (4, 'Zone Service', 'Ibada ya Kanda', NULL, NULL, 'Fellowship in smaller groups, close to where you live.', 'Ushirika katika vikundi vidogo, karibu na unapoishi.', 4, '', ''),
-  (5, 'Prayer Service', 'Ibada ya Maombi', NULL, NULL, 'We pray together for our families, our church and our nation.', 'Tunaomba pamoja kwa ajili ya familia zetu, kanisa letu na taifa letu.', 5, '', ''),
-  (7, 'First Service', 'Ibada ya Kwanza', '07:00:00', '09:00:00', 'Sunday worship and preaching of the Word.', 'Ibada ya Jumapili na mahubiri ya Neno.', 6, '', ''),
-  (7, 'Second Service', 'Ibada ya Pili', '10:00:00', '13:00:00', 'Sunday worship and preaching of the Word.', 'Ibada ya Jumapili na mahubiri ya Neno.', 7, '', ''),
-  (5, 'CMF Service (Men)', 'Ibada ya CMF (Wanaume)', NULL, NULL, 'Men learn about God together, and about everyday life at home, at work and in the church.', 'Wanaume hujifunza pamoja kuhusu Mungu, na kuhusu maisha ya kila siku nyumbani, kazini na kanisani.', 8, 'After the Prayer Service', 'Baada ya Ibada ya Maombi');
+-- The time of the Prayer Service is empty until the church confirms it
+INSERT INTO services_timetable (day_of_week, name_en, name_sw, start_time, end_time, description_en, description_sw, sort_order, time_text_en, time_text_sw, link) VALUES
+  (1, 'CA''s Service (Youth)', 'Ibada ya CA''s (Vijana)', '18:00:00', '19:30:00', 'Young people learn about God together, and about everyday life as young Christians.', 'Vijana hujifunza pamoja kuhusu Mungu, na kuhusu maisha ya kila siku ya kijana Mkristo.', 1, '', '', ''),
+  (2, 'WWK Service (Women)', 'Ibada ya WWK (Wanawake)', '18:00:00', '19:30:00', 'Women learn about God together, and share skills for life: caring for the family, cooking and more.', 'Wanawake hujifunza pamoja kuhusu Mungu, na kushirikishana stadi za maisha: malezi ya familia, mapishi na mengine.', 2, '', '', ''),
+  (3, 'Bible Study Service', 'Ibada ya Kujifunza Biblia', '16:00:00', '18:00:00', 'A deeper look at the Bible, with room for questions.', 'Kujifunza Biblia kwa kina, na nafasi ya kuuliza maswali.', 3, '', '', ''),
+  (4, 'Zone Service', 'Ibada ya Kanda', NULL, NULL, 'Fellowship in smaller groups, close to where you live.', 'Ushirika katika vikundi vidogo, karibu na unapoishi.', 4, 'Time depends on your zone', 'Muda hutegemea kanda yako', 'ministries/zones#zones'),
+  (5, 'Prayer Service', 'Ibada ya Maombi', NULL, NULL, 'We pray together for our families, our church and our nation.', 'Tunaomba pamoja kwa ajili ya familia zetu, kanisa letu na taifa letu.', 5, '', '', ''),
+  (7, 'First Service', 'Ibada ya Kwanza', '07:00:00', '09:00:00', 'Sunday worship and preaching of the Word.', 'Ibada ya Jumapili na mahubiri ya Neno.', 6, '', '', ''),
+  (7, 'Second Service', 'Ibada ya Pili', '10:00:00', '13:00:00', 'Sunday worship and preaching of the Word.', 'Ibada ya Jumapili na mahubiri ya Neno.', 7, '', '', ''),
+  (5, 'CMF Service (Men)', 'Ibada ya CMF (Wanaume)', NULL, NULL, 'Men learn about God together, and about everyday life at home, at work and in the church.', 'Wanaume hujifunza pamoja kuhusu Mungu, na kuhusu maisha ya kila siku nyumbani, kazini na kanisani.', 8, 'After the Prayer Service', 'Baada ya Ibada ya Maombi', '');
+
+-- Zones that meet on Thursday. Add their ushers and times in the admin
+INSERT INTO zones (name, place, sort_order) VALUES
+  ('Antiokia & Samaria', 'Goba', 1),
+  ('Bethelehemu', 'Kanisani', 2),
+  ('Betheli', 'Msasani', 3),
+  ('Galilaya', 'Kinondoni', 4),
+  ('Jerusalem A', 'Namanga', 5),
+  ('Jerusalem B', 'Macho', 6),
+  ('Kinyerezi', 'Kinyerezi', 7),
+  ('Masaki', 'Masaki', 8);
 
 -- What visitors can ask an appointment for
 INSERT INTO appointment_types (name_en, name_sw, sort_order) VALUES

@@ -10,7 +10,7 @@ header('X-Robots-Tag: noindex');
 
 /** What each role may open. Super Admin opens everything. */
 const ROLE_MODULES = [
-    'editor' => ['homepage', 'slides', 'scriptures', 'pages', 'pastor', 'leaders', 'timetable', 'special', 'ministries', 'sermons', 'news', 'articles', 'categories', 'books', 'events', 'gallery', 'media', 'testimonies', 'labels', 'apptypes'],
+    'editor' => ['homepage', 'slides', 'scriptures', 'pages', 'pastor', 'leaders', 'timetable', 'special', 'ministries', 'zones', 'sermons', 'news', 'articles', 'categories', 'books', 'events', 'gallery', 'media', 'testimonies', 'labels', 'apptypes'],
     'media'  => ['sermons', 'gallery', 'media'],
 ];
 

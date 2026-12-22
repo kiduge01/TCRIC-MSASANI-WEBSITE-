@@ -1,5 +1,6 @@
 # Passwords and server settings
 .env
+/public/config/config.server.php
 
 # Pictures and files uploaded in the admin live on the server only
 /public/uploads/*

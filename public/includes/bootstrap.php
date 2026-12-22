@@ -26,10 +26,14 @@ set_exception_handler(static function (Throwable $e): void {
         header('Content-Type: text/html; charset=utf-8');
     }
     $detail = APP_DEBUG ? '<pre>' . htmlspecialchars((string) $e) . '</pre>' : '';
+    $missing = array_keys(array_filter(['DB_NAME' => DB_NAME, 'DB_USER' => DB_USER], static fn($v) => $v === ''));
+    $code = $e instanceof PDOException ? (int) ($e->errorInfo[1] ?? $e->getCode()) : 0;
     $hint = match (true) {
         !$e instanceof PDOException => 'Please try again in a few minutes.',
-        !ENV_FOUND => 'The settings file is missing. Copy .env.example, name the copy .env and fill it in.',
-        DB_NAME === '' => 'Fill in the database details in the .env file.',
+        !ENV_FOUND && DB_NAME === '' => 'The settings file .env is missing. It belongs next to the folder "public". Copy .env.example, name the copy .env and fill it in.',
+        $missing !== [] => 'The .env file does not have ' . implode(' and ', $missing) . ' yet.',
+        in_array($code, [1044, 1045, 1049, 1698], true) => 'The database did not accept the details in the .env file. Compare DB_NAME, DB_USER and DB_PASS with cPanel, MySQL Databases.',
+        $code === 1146 => 'A table is missing in the database. New website: import database.sql. Website that is already online: import update.sql.',
         default => 'Please try again in a few minutes.',
     };
     echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">'

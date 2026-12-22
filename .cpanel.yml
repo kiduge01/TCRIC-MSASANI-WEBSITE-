@@ -2,9 +2,11 @@
 # What cPanel does when you press "Deploy HEAD Commit".
 # If this domain does not open public_html, change the folder in the first task.
 # Uploaded pictures and the .env file on the server are never touched.
+# The second task keeps database details that somebody typed into config.php on the server.
 deployment:
   tasks:
     - export DEPLOYPATH=$HOME/public_html
+    - /bin/grep -qsF "DB_NAME'] ?? '')" $DEPLOYPATH/public/config/config.php || /bin/cp $DEPLOYPATH/public/config/config.php $DEPLOYPATH/public/config/config.server.php || /bin/true
     - /bin/cp index.php .env.example $DEPLOYPATH/
     - /bin/cp -R public $DEPLOYPATH/
     - /bin/grep -qs "BEGIN TCRIC" $DEPLOYPATH/.htaccess || /bin/cat .htaccess >> $DEPLOYPATH/.htaccess

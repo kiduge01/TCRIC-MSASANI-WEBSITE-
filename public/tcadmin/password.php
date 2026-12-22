@@ -6,7 +6,7 @@ require __DIR__ . '/includes/door.php';
 $u = require_login();
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $error = password_verify(typed('current'), $u['password_hash']) ? password_problem(typed('password'), typed('again')) : 'Your current password is not correct.';
+    $error = password_verify(typed('current'), $u['password_hash']) ? (password_verify(typed('password'), $u['password_hash']) ? 'Choose a password that is different from the current one.' : password_problem(typed('password'), typed('again'))) : 'Your current password is not correct.';
     if ($error === '') {
         $u['password_hash'] = password_hash(typed('password'), PASSWORD_DEFAULT);
         update('users', ['password_hash' => $u['password_hash'], 'must_change_password' => 0], (int) $u['id']);

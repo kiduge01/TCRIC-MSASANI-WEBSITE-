@@ -175,3 +175,48 @@ UPDATE services_timetable SET description_en = 'Young people learn about God tog
 UPDATE services_timetable SET description_sw = 'Vijana hujifunza pamoja kuhusu Mungu, na kuhusu maisha ya kila siku ya kijana Mkristo.' WHERE description_sw = 'Vijana hukutana kuabudu, kujifunza Neno na kutiana moyo.';
 UPDATE services_timetable SET description_en = 'Women learn about God together, and share skills for life: caring for the family, cooking and more.' WHERE description_en = 'Women of the church praying, studying Scripture and supporting each other.';
 UPDATE services_timetable SET description_sw = 'Wanawake hujifunza pamoja kuhusu Mungu, na kushirikishana stadi za maisha: malezi ya familia, mapishi na mengine.' WHERE description_sw = 'Wanawake wa kanisa huomba, hujifunza Maandiko na kusaidiana.';
+
+-- 15. Bible Study time, and the Thursday zones with their ushers. The eight zones are added once: what you change or delete afterwards stays that way.
+SET @new = (SELECT COUNT(*) = 0 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'services_timetable' AND COLUMN_NAME = 'link');
+SET @sql = IF(@new, 'ALTER TABLE services_timetable ADD COLUMN link VARCHAR(255) NOT NULL DEFAULT '''' COMMENT ''Where the time leads to, such as the zones'' AFTER time_text_sw', 'DO 0');
+PREPARE add_link FROM @sql;
+EXECUTE add_link;
+DEALLOCATE PREPARE add_link;
+UPDATE services_timetable SET start_time = '16:00:00', end_time = '18:00:00' WHERE start_time IS NULL AND end_time IS NULL AND day_of_week = 3 AND name_en LIKE '%Bible%';
+UPDATE services_timetable SET time_text_en = 'Time depends on your zone', time_text_sw = 'Muda hutegemea kanda yako', link = 'ministries/zones#zones' WHERE @new AND time_text_en = '' AND day_of_week = 4 AND name_en LIKE '%Zone%';
+SET @new = (SELECT COUNT(*) = 0 FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'zones');
+CREATE TABLE IF NOT EXISTS zones (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  place VARCHAR(120) NOT NULL DEFAULT '',
+  start_time TIME NULL COMMENT 'On Thursday. Empty = not shown',
+  end_time TIME NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS zone_ushers (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  zone_id INT UNSIGNED NOT NULL,
+  name VARCHAR(120) NOT NULL,
+  phone VARCHAR(30) NOT NULL DEFAULT '',
+  sort_order INT NOT NULL DEFAULT 0,
+  is_active TINYINT(1) NOT NULL DEFAULT 1 COMMENT 'Name and number are public only when 1',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY idx_usher_zone (zone_id, sort_order),
+  CONSTRAINT fk_usher_zone FOREIGN KEY (zone_id) REFERENCES zones (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO zones (name, place, sort_order)
+SELECT x.* FROM (SELECT 'Antiokia & Samaria' AS n, 'Goba' AS p, 1 AS o
+  UNION ALL SELECT 'Bethelehemu', 'Kanisani', 2
+  UNION ALL SELECT 'Betheli', 'Msasani', 3
+  UNION ALL SELECT 'Galilaya', 'Kinondoni', 4
+  UNION ALL SELECT 'Jerusalem A', 'Namanga', 5
+  UNION ALL SELECT 'Jerusalem B', 'Macho', 6
+  UNION ALL SELECT 'Kinyerezi', 'Kinyerezi', 7
+  UNION ALL SELECT 'Masaki', 'Masaki', 8) x
+WHERE @new;

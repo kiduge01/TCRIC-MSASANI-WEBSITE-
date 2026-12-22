@@ -151,7 +151,7 @@ function logo_url(string $background = 'dark'): string
     return media_url($logo) . ($time ? '?v=' . $time : ''); // a new file shows at once, not after the browser cache ends
 }
 
-function phone_href(): string { return 'tel:' . preg_replace('/[^\d+]/', '', setting('phone')); }
+function phone_href(string $phone = ''): string { return 'tel:' . preg_replace('/[^\d+]/', '', $phone ?: setting('phone')); }
 
 /** A phone number as WhatsApp wants it: digits only, with the country code. Local numbers become 255. */
 function wa_number(string $phone): string
@@ -159,9 +159,9 @@ function wa_number(string $phone): string
     return preg_replace(['/\D/', '/^00/', '/^0(?=\d{9}$)/', '/^(?=[67]\d{8}$)/'], ['', '', '255', '255'], $phone);
 }
 
-function whatsapp_url(string $text = ''): string
+function whatsapp_url(string $text = '', string $phone = ''): string
 {
-    return 'https://wa.me/' . preg_replace('/\D/', '', setting('whatsapp')) . ($text !== '' ? '?text=' . rawurlencode($text) : '');
+    return 'https://wa.me/' . ($phone !== '' ? wa_number($phone) : preg_replace('/\D/', '', setting('whatsapp'))) . ($text !== '' ? '?text=' . rawurlencode($text) : '');
 }
 
 /** Google Maps address taken from whatever was pasted (full <iframe> code or a plain link). */
@@ -245,6 +245,23 @@ function timetable(): array
 {
     static $rows = null;
     return $rows ??= rows('SELECT * FROM services_timetable WHERE is_active = 1 ORDER BY day_of_week, start_time IS NULL, start_time, sort_order');
+}
+
+/** The church zones, each with the ushers who may be shown to visitors. Empty until update.sql has added the tables. */
+function zones(): array
+{
+    try {
+        $zones = array_column(rows('SELECT * FROM zones WHERE is_active = 1 ORDER BY sort_order, name'), null, 'id');
+        $ushers = $zones ? rows('SELECT * FROM zone_ushers WHERE is_active = 1 ORDER BY sort_order, id') : [];
+    } catch (PDOException) {
+        return [];
+    }
+    foreach ($ushers as $u) {
+        if (isset($zones[$u['zone_id']])) {
+            $zones[$u['zone_id']]['ushers'][] = $u;
+        }
+    }
+    return $zones;
 }
 
 /** Special dates that are not over yet, soonest first. They change the timetable on their own days only. */
