@@ -9,7 +9,7 @@ return ['kind' => 'settings', 'title' => 'Site settings', 'groups' => [
         'logo_hero_px' => ['label' => 'Logo height on the homepage', 'type' => 'range', 'min' => 160, 'maxv' => 300, 'target' => 'site_logo', 'half' => true],
         'site_logo_light' => ['label' => 'Version for dark backgrounds (optional)', 'type' => 'logo', 'half' => true],
         'site_logo_dark' => ['label' => 'Version for light backgrounds (optional)', 'type' => 'logo', 'bg' => 'light', 'half' => true],
-        'favicon' => ['label' => 'Icon of the app and the browser tab (optional)', 'type' => 'image', 'half' => true, 'help' => 'A square picture. Without one, the app shows the full logo and the browser tab shows its cross.'],
+        'favicon' => ['label' => 'Icon of the app and the browser tab (optional)', 'type' => 'image', 'half' => true, 'help' => 'A square picture. Without one, both show the logo.'],
         'og_image' => ['label' => 'Picture shown when the site is shared', 'type' => 'image', 'half' => true, 'help' => '1200 × 630 pixels, JPG.'],
     ]],
     'church' => ['title' => 'Church', 'fields' => [

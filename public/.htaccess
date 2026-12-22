@@ -17,10 +17,10 @@ RewriteRule \.(sql|md|log|bak|ini|example|yml)$ - [F,L,NC]
 # Site files
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
 RewriteRule ^robots\.txt$ robots.php [L]
-RewriteRule ^favicon\.ico$ site-icon.php?size=32 [L]
+RewriteRule ^favicon\.ico$ site-icon.php?size=48 [L]
 RewriteRule ^app-qr\.svg$ app-qr.php [L]
 RewriteRule ^manifest\.webmanifest$ manifest.php [L]
-RewriteRule ^site-icon-(32|180|192|512)\.png$ site-icon.php?size=$1 [L]
+RewriteRule ^site-icon-(16|32|48|180|192|512)\.png$ site-icon.php?size=$1 [L]
 
 # Pages with their own address, such as /news/church-anniversary-2026
 RewriteRule ^news/([a-z0-9-]+)/?$ news-single.php?slug=$1 [L,QSA]

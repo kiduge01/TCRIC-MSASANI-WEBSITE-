@@ -9,7 +9,7 @@ header('Content-Type: text/html; charset=utf-8');
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
 <title><?= e($pageTitle) ?> | <?= e(setting('church_short')) ?> Admin</title>
-<link rel="icon" href="<?= e(icon_url(32)) ?>">
+<?= icon_links() ?>
 <link rel="stylesheet" href="<?= e(url('tcadmin/assets/vendor/quill.snow.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('tcadmin/assets/admin.css')) ?>">
 <style>:root{--primary:<?= preg_match('/^#[0-9a-f]{6}$/i', setting('color_primary')) ? setting('color_primary') : '#c0142f' ?>}</style>

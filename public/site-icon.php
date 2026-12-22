@@ -1,9 +1,9 @@
 <?php
-/** Site icons in 32, 180, 192 and 512 px, as chosen by icon_source(). */
+/** Site icons in 16, 32, 48, 180, 192 and 512 px, as chosen by icon_source(). */
 declare(strict_types=1);
 require __DIR__ . '/includes/bootstrap.php';
 $size = (int) get('size');
-if (!in_array($size, [32, 180, 192, 512], true)) { http_response_code(404); exit; }
+if (!in_array($size, [16, 32, 48, 180, 192, 512], true)) { http_response_code(404); exit; }
 $safe = isset($_GET['safe']);
 [$file, $fill] = icon_source($size, $safe);
 $src = ROOT . "/$file";
@@ -12,6 +12,7 @@ header('Content-Type: image/png');
 header('Cache-Control: public, max-age=86400');
 header("ETag: $tag");
 if (($_SERVER['HTTP_IF_NONE_MATCH'] ?? '') === $tag) { http_response_code(304); exit; }
+if (str_ends_with($file, "tab-icon-$size.png")) { readfile($src); exit; } // drawn for exactly this size
 $im = imagecreatefromstring((string) file_get_contents($src));
 $out = imagecreatetruecolor($size, $size);
 [$r, $g, $b] = sscanf(preg_match('/^#[0-9a-f]{6}$/i', setting('color_dark')) ? setting('color_dark') : '#050304', '#%02x%02x%02x');
