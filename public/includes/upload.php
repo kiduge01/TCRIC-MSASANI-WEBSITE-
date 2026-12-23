@@ -46,47 +46,116 @@ function has_file(string $field): bool
     return isset($_FILES[$field]) && is_string($_FILES[$field]['name']) && $_FILES[$field]['error'] !== UPLOAD_ERR_NO_FILE;
 }
 
-/** Store one uploaded image and add it to the Media Library. Returns its path. */
+/** Store one uploaded image and add it to the Media Library. Returns its path. Whatever goes wrong, the page stays up and says why. */
 function upload_image(array $f, bool $allowSvg = false): string
 {
+    try {
+        return store_image($f, $allowSvg);
+    } catch (UploadError $e) {
+        throw $e;
+    } catch (Throwable $e) {
+        error_log('[TCRIC] picture not saved: ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
+        throw new UploadError('The picture could not be saved. The server says: ' . $e->getMessage() . '.');
+    }
+}
+
+function store_image(array $f, bool $allowSvg): string
+{
     check_upload($f, IMAGE_MAX_BYTES);
-    $mime = (string) (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
-    $types = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
-    if ($allowSvg && in_array($mime, ['image/svg+xml', 'text/xml', 'application/xml', 'text/plain', 'text/html'], true) && preg_match('/\.svg$/i', $f['name'])) {
+    if ($allowSvg && preg_match('/\.svg$/i', $f['name']) && !@getimagesize($f['tmp_name'])) {
         $path = upload_dir() . '/' . bin2hex(random_bytes(12)) . '.svg';
-        file_put_contents(ROOT . "/$path", clean_svg((string) file_get_contents($f['tmp_name'])));
+        write_file($path, clean_svg((string) file_get_contents($f['tmp_name'])));
         return media_add($path, $f['name'], 'image/svg+xml', 0, 0);
     }
-    if (!isset($types[$mime])) {
+    // PHP itself reads what kind of picture this is, from its content and not from its name.
+    $size = @getimagesize($f['tmp_name']);
+    $ext = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'][$size[2] ?? 0] ?? '';
+    if ($ext === '') {
         throw new UploadError('Please choose a JPG, PNG or WebP image' . ($allowSvg ? ' (or an SVG logo).' : '.'));
     }
-    $size = @getimagesize($f['tmp_name']);
-    if (!$size || $size[0] < 1 || $size[0] * $size[1] > 40_000_000) {
+    if ($size[0] < 1 || $size[1] < 1 || $size[0] * $size[1] > 40_000_000) {
         throw new UploadError('That picture cannot be used. Please try another one.');
     }
-    @ini_set('memory_limit', '384M');
-    $im = match ($mime) {
-        'image/jpeg' => @imagecreatefromjpeg($f['tmp_name']),
-        'image/png'  => @imagecreatefrompng($f['tmp_name']),
-        default      => @imagecreatefromwebp($f['tmp_name']),
+    $path = upload_dir() . '/' . bin2hex(random_bytes(12)) . '.' . $ext;
+    $mime = $size['mime'];
+    [$clean, $turn] = $ext === 'jpg' ? jpeg_without_notes((string) file_get_contents($f['tmp_name'])) : [null, 1];
+    if (!can_draw($ext, $size[0], $size[1])) { // the server cannot make it smaller: keep the picture as it is
+        write_file($path, $clean ?? (string) file_get_contents($f['tmp_name']));
+        [$w, $h] = $turn >= 5 ? [$size[1], $size[0]] : [$size[0], $size[1]];
+        return media_add($path, $f['name'], $mime, $w, $h);
+    }
+    $im = match ($ext) {
+        'jpg'   => @imagecreatefromjpeg($f['tmp_name']),
+        'png'   => @imagecreatefrompng($f['tmp_name']),
+        default => @imagecreatefromwebp($f['tmp_name']),
     };
     if (!$im) {
         throw new UploadError('That picture is damaged. Please try another one.');
     }
     imagepalettetotruecolor($im);
     // Phone photos are often stored sideways with a note saying how to turn them.
-    if ($mime === 'image/jpeg' && function_exists('exif_read_data')) {
-        $turn = [3 => 180, 6 => -90, 8 => 90][(int) (@exif_read_data($f['tmp_name'])['Orientation'] ?? 0)] ?? 0;
-        if ($turn) {
-            $im = imagerotate($im, $turn, 0);
-        }
-    }
-    $ext = $types[$mime];
-    $path = upload_dir() . '/' . bin2hex(random_bytes(12)) . '.' . $ext;
     $big = resize_image($im, IMAGE_MAX_SIDE);
+    unset($im);
+    if ($degrees = [3 => 180, 6 => -90, 8 => 90][$turn] ?? 0) {
+        $big = imagerotate($big, $degrees, 0);
+    }
     save_image($big, ROOT . "/$path", $ext);
-    save_image(resize_image($im, THUMB_WIDTH), ROOT . '/' . thumb_path($path), $ext);
+    save_image(resize_image($big, THUMB_WIDTH), ROOT . '/' . thumb_path($path), $ext);
     return media_add($path, $f['name'], $mime, imagesx($big), imagesy($big));
+}
+
+/** Can this server open and shrink the picture, with the drawing functions and the memory it has? */
+function can_draw(string $ext, int $w, int $h): bool
+{
+    $kind = $ext === 'jpg' ? 'jpeg' : $ext;
+    if (!function_exists('imagecreatetruecolor') || !function_exists("imagecreatefrom$kind") || !function_exists("image$kind")) {
+        return false;
+    }
+    if (function_exists('ini_set')) {
+        @ini_set('memory_limit', '384M');
+    }
+    $limit = trim((string) ini_get('memory_limit'));
+    $bytes = (int) $limit * (['k' => 1024, 'm' => 1048576, 'g' => 1073741824][strtolower(substr($limit, -1))] ?? 1);
+    return $bytes <= 0 || $w * $h * 5 + 48 * 1048576 < $bytes - memory_get_usage(); // 48 MB for the smaller copies
+}
+
+/**
+ * A photo without its hidden notes, such as the place where it was taken. Only the note that says how to turn it stays.
+ * @return array{0:string, 1:int} the file, and that note (1 = upright)
+ */
+function jpeg_without_notes(string $raw): array
+{
+    $out = "\xFF\xD8";
+    $turn = 1;
+    $at = 2;
+    $end = strlen($raw);
+    while ($at + 4 <= $end && $raw[$at] === "\xFF" && ($mark = ord($raw[$at + 1])) !== 0xDA) {
+        $len = 2 + unpack('n', $raw, $at + 2)[1];
+        $part = substr($raw, $at, $len);
+        if ($mark === 0xE1 && substr($part, 4, 6) === "Exif\0\0" && strlen($part) > 20) {
+            $tiff = substr($part, 10);
+            [$n, $l] = str_starts_with($tiff, 'II') ? ['v', 'V'] : ['n', 'N'];
+            $dir = unpack($l, $tiff, 4)[1];
+            for ($i = 0; $dir + 2 <= strlen($tiff) && $i < unpack($n, $tiff, $dir)[1] && $dir + 14 + $i * 12 <= strlen($tiff); $i++) {
+                if (unpack($n, $tiff, $dir + 2 + $i * 12)[1] === 0x0112) {
+                    $turn = max(1, min(8, unpack($n, $tiff, $dir + 10 + $i * 12)[1]));
+                }
+            }
+        }
+        if (!in_array($mark, [0xE1, 0xED, 0xFE], true)) {
+            $out .= $part;
+        }
+        $at += $len;
+    }
+    $note = $turn === 1 ? '' : "\xFF\xE1\x00\x22Exif\0\0MM\x00\x2A\x00\x00\x00\x08\x00\x01\x01\x12\x00\x03\x00\x00\x00\x01\x00" . chr($turn) . "\x00\x00\x00\x00\x00\x00";
+    return ["\xFF\xD8" . $note . substr($out, 2) . substr($raw, $at), $turn];
+}
+
+function write_file(string $path, string $content): void
+{
+    if (@file_put_contents(ROOT . "/$path", $content) !== strlen($content)) {
+        throw new UploadError('The picture could not be saved. Check that the uploads folder may be written to, and that your hosting is not full.');
+    }
 }
 
 function resize_image(GdImage $im, int $max): GdImage
@@ -105,12 +174,12 @@ function resize_image(GdImage $im, int $max): GdImage
 function save_image(GdImage $im, string $file, string $ext): void
 {
     $ok = match ($ext) {
-        'jpg'  => imageinterlace($im, true) !== null && imagejpeg($im, $file, 82),
-        'png'  => imagepng($im, $file, 8),
-        default => imagewebp($im, $file, 82),
+        'jpg'  => imageinterlace($im, true) !== null && @imagejpeg($im, $file, 82),
+        'png'  => @imagepng($im, $file, 8),
+        default => @imagewebp($im, $file, 82),
     };
     if (!$ok) {
-        throw new UploadError('The picture could not be saved. Check the uploads folder permissions.');
+        throw new UploadError('The picture could not be saved. Check that the uploads folder may be written to, and that your hosting is not full.');
     }
 }
 
@@ -124,8 +193,7 @@ function media_add(string $path, string $name, string $mime, int $w, int $h): st
 function upload_pdf(array $f): string
 {
     check_upload($f, PDF_MAX_BYTES);
-    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
-    if ($mime !== 'application/pdf' || file_get_contents($f['tmp_name'], false, null, 0, 5) !== '%PDF-') {
+    if (file_get_contents($f['tmp_name'], false, null, 0, 5) !== '%PDF-') {
         throw new UploadError('Please choose a PDF file.');
     }
     $path = upload_dir() . '/' . bin2hex(random_bytes(12)) . '.pdf';
@@ -135,12 +203,21 @@ function upload_pdf(array $f): string
     return $path;
 }
 
+/** Texts and SVG logos are cleaned with PHP's "dom" extension. Without it they are not saved, because they could carry harmful code. */
+function needs_dom(): void
+{
+    if (!class_exists('DOMDocument')) {
+        throw new UploadError('this cannot be saved while the PHP extension "dom" is off. In cPanel open Select PHP Version, then Extensions, and tick dom (or xml).');
+    }
+}
+
 /** SVG logos may contain scripts, so only drawing elements and attributes are kept. */
 function clean_svg(string $svg): string
 {
     if (stripos($svg, '<!ENTITY') !== false || stripos($svg, '<!DOCTYPE') !== false) {
         $svg = preg_replace('/<!DOCTYPE[^>\[]*(\[.*?\])?\s*>/is', '', $svg);
     }
+    needs_dom();
     $doc = new DOMDocument();
     libxml_use_internal_errors(true);
     $ok = stripos($svg, '<!ENTITY') === false && $doc->loadXML($svg, LIBXML_NONET);

@@ -121,7 +121,9 @@ function admin_url(string $module, array $qs = []): string
 function launch_tasks(): array
 {
     $page = static fn(string $s): string => (string) val('SELECT body_en FROM pages WHERE slug = ?', [$s]);
+    $off = array_keys(array_filter(['gd' => !function_exists('imagecreatetruecolor'), 'dom' => !class_exists('DOMDocument')]));
     $all = [
+        ['settings', $off !== [], 'Turn on these PHP extensions: ' . implode(', ', $off) . '. In cPanel open Select PHP Version, then Extensions. Without gd, pictures are not made smaller. Without dom, long texts cannot be saved', ''],
         ['settings', BASE_URL === '', 'Put the website address in the .env file (BASE_URL), so that password-reset emails work', ''],
         ['settings', !is_https() && !in_array(strtok($_SERVER['HTTP_HOST'] ?? '', ':'), ['localhost', '127.0.0.1'], true), 'Turn on the secure address, https: when your SSL certificate works, write FORCE_HTTPS=yes in the .env file. Visitors cannot install the app without it', ''],
         ['timetable', (bool) array_filter(timetable(), static fn($s) => !$s['start_time'] && ($s['time_text_en'] ?? '') === ''), 'Add the start and end times of the weekday services', admin_url('timetable')],

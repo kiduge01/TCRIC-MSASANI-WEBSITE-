@@ -19,7 +19,7 @@ It needs PHP 8.1 or newer and MySQL 5.7 (or MariaDB 10) or newer, on normal cPan
 ## 2. Put it online the first time
 
 ### Step 1. Check PHP
-In cPanel open *MultiPHP Manager* and choose PHP 8.1 or newer. These extensions must be on: `pdo_mysql`, `mbstring`, `gd`, `fileinfo`, `dom`.
+In cPanel open *MultiPHP Manager* and choose PHP 8.1 or newer. These extensions must be on: `pdo_mysql`, `mbstring`, `gd`, `dom`.
 
 ### Step 2. Bring the files, with GitHub or with the zip
 

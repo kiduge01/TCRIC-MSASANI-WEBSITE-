@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 function refresh_brand_files(string $logo, string $pngData = ''): void
 {
+    if (!function_exists('imagecreatetruecolor')) {
+        return; // the logo itself still changes; only the icons made from it stay as they were
+    }
     $im = false;
     if (str_ends_with($logo, '.svg')) {
         // PHP cannot draw SVG files, so the admin page sends a PNG copy made by the browser.

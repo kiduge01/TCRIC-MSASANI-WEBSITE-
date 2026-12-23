@@ -21,6 +21,9 @@ require ROOT . '/includes/upload.php';
 
 set_exception_handler(static function (Throwable $e): void {
     error_log('[TCRIC] ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
+    if (!$e instanceof PDOException && !empty($_SESSION['uid']) && str_contains($_SERVER['SCRIPT_NAME'] ?? '', '/tcadmin/')) {
+        admin_error($e->getMessage(), basename($e->getFile()) . ':' . $e->getLine());
+    }
     if (!headers_sent()) {
         http_response_code(500);
         header('Content-Type: text/html; charset=utf-8');
@@ -40,6 +43,29 @@ set_exception_handler(static function (Throwable $e): void {
        . '<title>Website unavailable</title><body style="font:18px/1.6 sans-serif;background:#050304;color:#fff;padding:15vh 24px;text-align:center">'
        . '<h1 style="font-size:28px">The website is not available right now</h1><p>' . $hint . '</p>' . $detail;
     exit;
+});
+
+/** Somebody signed in to the admin sees what went wrong and can go back. The website itself is not down. */
+function admin_error(string $what, string $where): never
+{
+    if (!headers_sent()) {
+        http_response_code(500);
+        header('Content-Type: text/html; charset=utf-8');
+    }
+    echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>That did not work</title>'
+       . '<body style="font:18px/1.6 sans-serif;background:#f3f1f1;color:#170f10;padding:12vh 24px;max-width:640px;margin:auto">'
+       . '<h1 style="font-size:28px">That did not work</h1><p>The website itself is still online. Go back and try again. If it happens again, send this line to the person who looks after the website:</p>'
+       . '<p style="padding:14px 18px;border-radius:12px;background:#fff;overflow-wrap:anywhere">' . htmlspecialchars($what) . ' (' . htmlspecialchars($where) . ')</p>'
+       . '<p><a href="javascript:history.back()" style="color:#c0142f">Go back</a></p>';
+    exit;
+}
+
+// Some errors stop PHP at once, for example when the memory is full.
+register_shutdown_function(static function (): void {
+    $e = error_get_last();
+    if ($e && in_array($e['type'], [E_ERROR, E_CORE_ERROR, E_COMPILE_ERROR], true) && !headers_sent() && !empty($_SESSION['uid']) && str_contains($_SERVER['SCRIPT_NAME'] ?? '', '/tcadmin/')) {
+        admin_error(strtok($e['message'], "\n"), basename($e['file']) . ':' . $e['line']);
+    }
 });
 
 if (FORCE_HTTPS && !is_https() && PHP_SAPI !== 'cli') {

@@ -53,6 +53,39 @@
   find.oninput = () => { clearTimeout(wait); wait = setTimeout(() => fill(find.value), 250); };
   const choose = cb => { onPick = cb; find.value = ''; fill(''); picker.showModal(); };
 
+  /* Photos from a phone are made smaller before they are sent. That is quicker, and too much for no server. */
+  const lighter = async f => {
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type) || f.size < 1200000) return f;
+    try {
+      const i = await createImageBitmap(f, { imageOrientation: 'from-image' }), k = Math.min(1, 1920 / Math.max(i.width, i.height));
+      if (k === 1 && f.size < 4000000) return f;
+      const c = document.createElement('canvas');
+      c.width = Math.round(i.width * k); c.height = Math.round(i.height * k);
+      c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+      const b = await new Promise(ok => c.toBlob(ok, f.type, .86));
+      return b && b.size < f.size ? new File([b], f.name, { type: b.type }) : f;
+    } catch { return f; }
+  };
+  const working = new Map(); // form => how many boxes are still busy
+  document.addEventListener('change', async ev => {
+    const i = ev.target;
+    if (i.type !== 'file' || !i.name || i.ready || ![...i.files].some(f => f.type.startsWith('image/') && f.size >= 1200000)) { i.ready = false; return; }
+    ev.stopImmediatePropagation();
+    working.set(i.form, (working.get(i.form) || 0) + 1);
+    const list = new DataTransfer();
+    for (const f of [...i.files]) list.items.add(await lighter(f));
+    i.files = list.files;
+    i.ready = true;
+    working.set(i.form, working.get(i.form) - 1);
+    i.dispatchEvent(new Event('change', { bubbles: true }));
+    if (!working.get(i.form) && i.form?.waits) { const b = i.form.waits.button; i.form.waits = null; i.form.requestSubmit(b); }
+  }, true);
+  document.addEventListener('submit', ev => { // Save was pressed while a photo was still being made smaller
+    if (!working.get(ev.target)) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    ev.target.waits = { button: ev.submitter };
+  }, true);
+
   /* Picture fields with live preview */
   $$('[data-imgf]').forEach(f => {
     const pv = $('.pv', f), hidden = $('input[type=hidden]', f), file = $('input[type=file]', f), png = $('[data-png]', f);
@@ -123,7 +156,7 @@
       i.type = 'file'; i.accept = 'image/jpeg,image/png,image/webp';
       i.onchange = async () => {
         const d = new FormData();
-        d.append('image', i.files[0]); d.append('csrf', csrf);
+        d.append('image', await lighter(i.files[0])); d.append('csrf', csrf);
         const r = await fetch(api, { method: 'POST', body: d }).then(x => x.json()).catch(() => ({ error: 'The upload failed. Please try again.' }));
         if (r.error) { const p = document.createElement('p'); p.className = 'notice bad'; p.textContent = r.error; box.after(p); setTimeout(() => p.remove(), 8000); return; }
         const at = ed.getSelection(true).index;
