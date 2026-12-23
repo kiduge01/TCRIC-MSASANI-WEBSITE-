@@ -2,8 +2,11 @@
 declare(strict_types=1);
 require __DIR__ . '/includes/page.php';
 $team = with_draft('leaders', rows('SELECT * FROM leaders WHERE is_active = 1 ORDER BY sort_order, id'));
-$meta = ['title' => t('leaders_title'), 'description' => excerpt(setting_l('pastor_bio')), 'image' => setting('pastor_photo'),
-    'jsonld' => ['@context' => 'https://schema.org', '@type' => 'Person', 'name' => setting('pastor_name'), 'jobTitle' => setting('pastor_title_en'), 'worksFor' => ['@type' => 'Church', 'name' => setting('church_name')]]];
+$pastor = setting('pastor_name');
+$meta = ['title' => t('leaders_title'), 'seo_title' => implode(', ', array_filter([$pastor, setting_l('pastor_title')])), 'description' => excerpt(setting_l('pastor_bio')), 'image' => setting('pastor_photo'),
+    'jsonld' => ['@context' => 'https://schema.org', '@type' => 'Person', '@id' => abs_url('pastor') . '#pastor', 'name' => preg_replace('/^(Pastor|Mchungaji|Reverend|Rev\.?|Mch\.?|Bishop|Askofu)\s+/i', '', $pastor), 'alternateName' => $pastor,
+        'jobTitle' => setting('pastor_title_en'), 'description' => excerpt(setting('pastor_bio_en')), 'image' => abs_url(setting('pastor_photo')), 'url' => abs_url('pastor'),
+        'worksFor' => ['@type' => 'Church', '@id' => abs_url('') . '#church', 'name' => setting('church_name')]]];
 require __DIR__ . '/includes/header.php';
 echo page_banner(t('leaders_title'));
 ?>

@@ -1,13 +1,14 @@
 <?php
 /**
  * Top of every public page.
- * Set $meta before including: title, description, image, type, jsonld (array), body_class, noindex.
+ * Set $meta before including: title, seo_title (for Google, when it differs), description, image, type, jsonld (array), body_class, noindex.
  */
 declare(strict_types=1);
 
-$meta = ($meta ?? []) + ['title' => '', 'description' => '', 'image' => '', 'type' => 'website', 'jsonld' => [], 'body_class' => '', 'noindex' => false];
+$meta = ($meta ?? []) + ['title' => '', 'seo_title' => '', 'description' => '', 'image' => '', 'type' => 'website', 'jsonld' => [], 'body_class' => '', 'noindex' => false];
 $church = setting('church_name');
-$docTitle = $meta['title'] !== '' ? $meta['title'] . ' | ' . setting('church_short') : (setting_l('seo_title') ?: $church);
+$pageTitle = $meta['seo_title'] ?: $meta['title'];
+$docTitle = $pageTitle !== '' ? $pageTitle . ' | ' . site_name() : (setting_l('seo_title') ?: $church);
 $desc = $meta['description'] !== '' ? $meta['description'] : setting_l('seo_description');
 if (mb_strlen($desc) < 60) { // too short for Google: add the general description
     $desc = mb_strimwidth(rtrim($desc, '.') . '. ' . setting_l('seo_description'), 0, 158, '…');
@@ -15,7 +16,7 @@ if (mb_strlen($desc) < 60) { // too short for Google: add the general descriptio
 $path = ltrim(substr(strtok($_SERVER['REQUEST_URI'] ?? '/', '?'), strlen(base_path())), '/');
 $path = preg_replace('/^index\.php$|\.php$/', '', $path);
 $keep = array_intersect_key($_GET, ['page' => 1]);
-$canon = abs_url($path) . ($keep ? '?' . http_build_query($keep) : '');
+$canon = lang_address($path, lang(), $keep);
 $langUrl = static function (string $l) use ($path): string {
     $qs = array_diff_key($_GET, ['slug' => 1, 'lang' => 1]);
     return url($path) . '?' . http_build_query($qs + ['lang' => $l]);
@@ -43,12 +44,18 @@ foreach ($nav as $h => &$item) { // links taken out of the menu in the page edit
 unset($item);
 $hex = static fn(string $k, string $d): string => preg_match('/^#[0-9a-f]{6}$/i', setting($k)) ? setting($k) : $d;
 $churchLd = [
-    '@context' => 'https://schema.org', '@type' => 'Church', 'name' => $church, 'alternateName' => setting('church_short'), 'url' => abs_url(''),
-    'logo' => abs_url(setting('site_logo_png') ?: setting('site_logo')), 'image' => abs_url(setting('og_image', 'assets/img/og-default.jpg')), 'telephone' => setting('phone'),
+    '@context' => 'https://schema.org', '@type' => 'Church', '@id' => abs_url('') . '#church', 'name' => $church,
+    'alternateName' => array_values(array_unique([setting('church_short'), site_name(), ...($here === 'about' ? ['TAG Msasani'] : [])])), 'url' => abs_url(''),
+    'logo' => abs_url(setting('site_logo_png') ?: setting('site_logo')), 'image' => abs_url(setting('og_image', 'assets/img/og-default.jpg')), 'telephone' => setting('phone'), 'email' => setting('email'),
     'address' => ['@type' => 'PostalAddress', 'streetAddress' => setting('address_en'), 'addressLocality' => 'Dar es Salaam', 'addressCountry' => 'TZ'],
     'hasMap' => setting('map_link'),
     'sameAs' => array_values(array_filter(array_map(static fn($k) => setting("social_$k"), ['youtube', 'instagram', 'tiktok', 'facebook']))),
 ];
+if ($here === 'about') { // the TAG name belongs on the About page only
+    $churchLd['parentOrganization'] = ['@type' => 'Organization', 'name' => 'Tanzania Assemblies of God', 'alternateName' => 'TAG'];
+}
+$churchLd = array_filter($churchLd);
+$siteLd = $path === '' ? ['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => site_name(), 'alternateName' => [setting('church_short'), $church], 'url' => abs_url(''), 'inLanguage' => ['en', 'sw'], 'publisher' => ['@id' => abs_url('') . '#church']] : [];
 header('Content-Type: text/html; charset=utf-8');
 ?>
 <!DOCTYPE html>
@@ -60,17 +67,17 @@ header('Content-Type: text/html; charset=utf-8');
 <meta name="description" content="<?= e($desc) ?>">
 <?php if ($meta['noindex']): ?><meta name="robots" content="noindex"><?php endif ?>
 <link rel="canonical" href="<?= e($canon) ?>">
-<link rel="alternate" hreflang="en" href="<?= e(abs_url($path) . '?lang=en') ?>">
-<link rel="alternate" hreflang="sw" href="<?= e(abs_url($path) . '?lang=sw') ?>">
+<link rel="alternate" hreflang="en" href="<?= e(lang_address($path, 'en', $keep)) ?>">
+<link rel="alternate" hreflang="sw" href="<?= e(lang_address($path, 'sw', $keep)) ?>">
 <meta property="og:type" content="<?= e($meta['type']) ?>">
-<meta property="og:site_name" content="<?= e($church) ?>">
-<meta property="og:title" content="<?= e($meta['title'] ?: $docTitle) ?>">
+<meta property="og:site_name" content="<?= e(site_name()) ?>">
+<meta property="og:title" content="<?= e($pageTitle ?: $docTitle) ?>">
 <meta property="og:description" content="<?= e($desc) ?>">
 <meta property="og:url" content="<?= e($canon) ?>">
 <meta property="og:image" content="<?= e($ogImage) ?>">
 <meta property="og:locale" content="<?= lang() === 'sw' ? 'sw_TZ' : 'en_GB' ?>">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="<?= e($meta['title'] ?: $docTitle) ?>">
+<meta name="twitter:title" content="<?= e($pageTitle ?: $docTitle) ?>">
 <meta name="twitter:description" content="<?= e($desc) ?>">
 <meta name="twitter:image" content="<?= e($ogImage) ?>">
 <meta name="theme-color" content="<?= e($hex('color_dark', '#050304')) ?>">
@@ -81,7 +88,7 @@ header('Content-Type: text/html; charset=utf-8');
 <style>:root{--primary:<?= $hex('color_primary', '#c0142f') ?>;--accent:<?= $hex('color_accent', '#ff5a6a') ?>;--dark:<?= $hex('color_dark', '#050304') ?>;--light:<?= $hex('color_light', '#f3f3f3') ?>;--logo-h:<?= max(70, min(140, (int) setting('logo_header_px', '84'))) ?>px;--logo-hero:<?= max(120, min(300, (int) setting('logo_hero_px', '200'))) ?>px}</style>
 <link rel="stylesheet" href="<?= e(asset('assets/css/style.css')) ?>">
 <script>document.documentElement.classList.add('js');try{if(!sessionStorage.seen){sessionStorage.seen=1;document.documentElement.classList.add('first')}}catch(e){}</script>
-<?php foreach (array_filter([$churchLd, $meta['jsonld']]) as $ld): ?>
+<?php foreach (array_filter([$siteLd, $churchLd, $meta['jsonld']]) as $ld): ?>
 <script type="application/ld+json"><?= json_encode($ld, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
 <?php endforeach ?>
 </head>

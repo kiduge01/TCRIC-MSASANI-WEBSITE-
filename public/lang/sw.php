@@ -180,6 +180,8 @@ return [
     'footer_location' => 'Mahali',
     'rights' => 'Haki zote zimehifadhiwa.',
     'about_title' => 'Kuhusu sisi',
+    'about_seo_title' => 'TAG Msasani: kuhusu kanisa letu',
+    'about_seo_text' => 'TCRIC Msasani ni kanisa la Tanzania Assemblies of God (TAG) lililopo Msasani, Dar es Salaam. Soma historia yetu, tunachokiamini na nani anatuongoza.',
     'about_label' => 'Sisi ni nani',
     'about_values_label' => 'Kwa nini tupo',
     'about_values_title' => 'Mungu alichotuitia',

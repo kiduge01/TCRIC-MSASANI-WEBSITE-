@@ -32,6 +32,16 @@ function base_path(): string
 
 function url(string $path = ''): string { return base_path() . '/' . ltrim($path, '/'); }
 
+/** The name people search for, shown by Google above our pages. Admin > Site settings > Google and sharing. */
+function site_name(): string { return setting('seo_site_name') ?: setting('church_short', 'TCRIC') . ' Msasani'; }
+
+/** Full address of a page in one language. The first language of the website has the plain address. */
+function lang_address(string $path, string $lang, array $query = []): string
+{
+    $query += $lang === setting('default_lang', 'en') ? [] : ['lang' => $lang];
+    return abs_url($path) . ($query ? '?' . http_build_query($query) : '');
+}
+
 /** Full address including https://domain. */
 function abs_url(string $path = ''): string
 {

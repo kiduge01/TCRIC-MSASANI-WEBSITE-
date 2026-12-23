@@ -3,7 +3,7 @@ declare(strict_types=1);
 require __DIR__ . '/includes/page.php';
 $pages = page_texts();
 $pg = static fn(string $s): array => $pages[$s] ?? ['title_en' => '', 'title_sw' => '', 'body_en' => '', 'body_sw' => '', 'image' => ''];
-$meta = ['title' => t('about_title'), 'description' => excerpt(l($pg('history'), 'body')), 'image' => $pg('history')['image']];
+$meta = ['title' => t('about_title'), 'seo_title' => t('about_seo_title'), 'description' => t('about_seo_text'), 'image' => $pg('history')['image']];
 require __DIR__ . '/includes/header.php';
 echo page_banner(t('about_title'));
 ?>

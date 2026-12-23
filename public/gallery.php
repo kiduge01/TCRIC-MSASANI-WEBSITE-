@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require __DIR__ . '/includes/page.php';
 $list = rows('SELECT a.*, COUNT(g.id) AS n, MIN(g.image) AS first_image FROM gallery_albums a LEFT JOIN gallery_images g ON g.album_id = a.id WHERE a.is_active = 1 GROUP BY a.id ORDER BY a.album_date IS NULL, a.album_date DESC, a.id');
-$meta = ['title' => t('gallery_title'), 'description' => t('gallery_heading')];
+$meta = ['title' => t('gallery_title'), 'description' => t('gallery_heading'), 'noindex' => !$list];
 require __DIR__ . '/includes/header.php';
 echo page_banner(t('gallery_title'));
 ?>

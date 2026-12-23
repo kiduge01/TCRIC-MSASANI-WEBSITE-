@@ -42,7 +42,7 @@ return ['kind' => 'settings', 'title' => 'Site settings', 'groups' => [
         'online_prayer_link' => ['label' => 'Google Meet link', 'type' => 'link'],
         'online_prayer_when' => ['label' => 'Days and times', 'type' => 'textarea', 'l' => true, 'max' => 600, 'help' => 'One time on each line. Visitors see nothing here while it is empty.'],
     ]],
-    'seo' => ['title' => 'Google and sharing', 'fields' => ['seo_title' => $text('Homepage title', ['l' => true]), 'seo_description' => ['label' => 'Default description', 'type' => 'textarea', 'l' => true, 'max' => 300]]],
+    'seo' => ['title' => 'Google and sharing', 'fields' => ['seo_site_name' => $text('Short name for search', ['max' => 60, 'help' => 'The name people type when they look for the church. While this is empty, the website uses the short name and the word Msasani.']), 'seo_title' => $text('Homepage title', ['l' => true]), 'seo_description' => ['label' => 'Default description', 'type' => 'textarea', 'l' => true, 'max' => 300]]],
 ],
     'after' => static function (array $old, array $new): void {
         if ($new['site_logo'] === ($old['site_logo'] ?? '')) {

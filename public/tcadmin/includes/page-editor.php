@@ -97,6 +97,7 @@ function editor_pages(): array
             'Vision' => $p('vision', false), 'Mission' => $p('mission', false),
             'What we believe' => $t(['about_beliefs_label' => 'Small label']) + $p('beliefs'),
             'Tanzania Assemblies of God' => $s('affiliation') + $p('tag'),
+            'On Google' => $t(['about_seo_title' => 'Title in search results', 'about_seo_text' => 'Text in search results']),
         ], ['pastor'], ['main' => '!Our history', 'values' => 'Vision and mission', 'vision' => 'Vision', 'mission' => 'Mission', 'beliefs' => 'What we believe', 'tag' => 'Tanzania Assemblies of God']],
         'pastor' => ['Pastor and leaders', 'pastor', [
             'Senior pastor' => $t(['leaders_title' => 'Page title']) + $s('pastor_photo', 'pastor_name', 'pastor_title', 'pastor_bio', 'pastor_welcome'),

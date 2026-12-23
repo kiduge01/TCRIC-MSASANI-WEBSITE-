@@ -180,6 +180,8 @@ return [
     'footer_location' => 'Location',
     'rights' => 'All rights reserved.',
     'about_title' => 'About us',
+    'about_seo_title' => 'TAG Msasani: about our church',
+    'about_seo_text' => 'TCRIC Msasani is a Tanzania Assemblies of God (TAG) church in Msasani, Dar es Salaam. Read our story, what we believe and who leads us.',
     'about_label' => 'Who we are',
     'about_values_label' => 'Why we exist',
     'about_values_title' => 'What God has called us to do',

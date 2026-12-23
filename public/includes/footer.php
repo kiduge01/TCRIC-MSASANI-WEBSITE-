@@ -34,7 +34,7 @@ $count = visits_on() && http_response_code() < 400 && (!draft('marks') || page_n
         <h3><?= e(t('footer_location')) ?></h3><p><?= e(setting_l('address')) ?></p>
         <p><a href="<?= e(phone_href()) ?>"><?= e(setting('phone')) ?></a><?php if (setting('email')): ?><br><a href="mailto:<?= e(setting('email')) ?>"><?= e(setting('email')) ?></a><?php endif ?></p></div>
     </div>
-    <p class="copy">© <?= date('Y') ?> <?= e(setting('church_name')) ?>. <?= e(t('rights')) ?><?php if ($count): ?> <button type="button" data-cookies><?= e(t('cookie_link')) ?></button><?php endif ?></p>
+    <p class="copy">© <?= date('Y') ?> <?= e(setting('church_name') . ' (' . site_name() . ')') ?>. <?= e(t('rights')) ?><?php if ($count): ?> <button type="button" data-cookies><?= e(t('cookie_link')) ?></button><?php endif ?></p>
   </div>
 </footer>
 <a class="wafab" href="<?= e(whatsapp_url(t('contact_wa_msg'))) ?>" target="_blank" rel="noopener" aria-label="<?= e(t('whatsapp_us')) ?>"><?= icon('whatsapp') ?></a>
