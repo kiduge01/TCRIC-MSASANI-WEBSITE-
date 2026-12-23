@@ -13,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     if ($error === '') { flash(t('prayer_sent')); redirect(url('prayer') . '#form'); }
 }
-$meta = ['title' => t('nav_prayer'), 'description' => t('prayer_intro')];
+$meta = ['title' => t('nav_prayer'), 'seo_title' => t('prayer_seo_title'), 'description' => t('prayer_seo_text')];
 require __DIR__ . '/includes/header.php';
 echo page_banner(t('nav_prayer'));
 ?>

@@ -8,6 +8,7 @@ body{margin:0;font:400 17px/1.65 var(--body);color:#17100f;background:var(--dark
 img,svg,iframe{display:block;max-width:100%}
 img{height:auto}
 a{color:inherit}
+.whole{display:block}.whole,a.pill{text-decoration:none}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 h1,h2,h3,p,ul,figure,blockquote,dl,dd{margin:0}
@@ -329,7 +330,8 @@ p{text-wrap:pretty}
 .vbg img{width:100%;height:100%;object-fit:cover}
 .vbg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.9),rgba(0,0,0,.55)),radial-gradient(55% 90% at 100% 60%,color-mix(in srgb,var(--primary) 60%,transparent),transparent)}
 .verse .vbg::after{background:radial-gradient(55% 90% at 100% 60%,color-mix(in srgb,var(--primary) 50%,transparent),transparent),rgba(0,0,0,.72)}
-.verse{text-align:center}
+.verse{text-align:center}.verse .btns{justify-content:center}
+.pill+.beliefs{margin-top:22px}
 .verse blockquote{max-width:24ch;max-width:min(1000px,100%);margin:26px auto 0}
 .verse blockquote p{font:700 clamp(1.7rem,4vw,3.3rem)/1.22 var(--head);text-transform:uppercase;text-wrap:balance}
 cite{display:block;margin-top:22px;font-style:normal;font-weight:650;color:var(--accent)}

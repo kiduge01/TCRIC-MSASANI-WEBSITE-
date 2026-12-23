@@ -126,7 +126,12 @@ function editor_pages(): array
             'Online prayer' => $online,
             'Top of the page' => $t(['nav_prayer' => 'Page title']) + $prayer + $t(['prayer_call' => 'Phone box']),
             'Form' => $t(['f_name' => 'Name', 'f_phone' => 'Phone', 'f_email_opt' => 'Email', 'prayer_request' => 'Request', 'prayer_confidential' => 'Confidential', 'prayer_send' => 'Button']),
+            'On Google' => $t(['prayer_seo_title' => 'Title in search results', 'prayer_seo_text' => 'Text in search results']),
         ], [], ['online' => 'Online prayer', 'main' => '!Prayer request', 'phone' => 'Phone box']],
+        'neno-la-leo' => ['Scripture of the day', 'neno-la-leo', ['Top of the page' => $t(['scripture_label' => 'Page title']) + $s('home_scripture_image') + $t(['prayer_send' => 'First button', 'nav_articles' => 'Second button']),
+            'On Google' => $t(['word_seo_title' => 'Title in search results', 'word_seo_text' => 'Text in search results, before the verse'])], ['scriptures'], ['main' => '!Scripture']],
+        'misingi-ya-imani' => ['What we believe', 'misingi-ya-imani', ['What we believe' => $p('beliefs') + $t(['about_beliefs_label' => 'Small label']),
+            'On Google' => $t(['beliefs_seo_title' => 'Title in search results', 'beliefs_seo_text' => 'Text in search results'])], [], ['main' => '!What we believe']],
         'appointment' => ['Appointments', 'appointment', [
             'Top of the page' => $t(['nav_appointment' => 'Page title']) + $top('appt', 'label title intro') + $t(['appt_urgent' => 'Phone box, heading', 'appt_urgent_text' => 'Phone box, text']),
             'Form' => $t(['appt_type' => 'Type', 'appt_choose' => 'Type, first line', 'appt_date' => 'Day', 'appt_part' => 'Time of day', 'f_name' => 'Name', 'f_phone' => 'Phone', 'f_email_opt' => 'Email', 'appt_reach' => 'How to answer', 'appt_area' => 'Where the visitor lives', 'appt_details' => 'More details', 'appt_private' => 'Privacy', 'appt_send' => 'Button']),

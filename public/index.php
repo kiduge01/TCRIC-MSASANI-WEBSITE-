@@ -80,7 +80,7 @@ tone('dark');
 
 <?php if ($show('scripture') && $verse): tone('dark'); ?>
 <section<?= part_tag('scripture') ?> class="verse dark"><div class="vbg"><?= img(setting('home_scripture_image'), '', '100vw') ?></div><div class="wrap">
-  <p class="pill"><?= e(t('scripture_label')) ?></p>
+  <a href="<?= e(url('neno-la-leo')) ?>" class="pill"><?= e(t('scripture_label')) ?></a>
   <blockquote><p><?= e(l($verse, 'text')) ?></p><cite><?= e(l($verse, 'reference')) ?></cite></blockquote>
 </div></section>
 <?php endif ?>

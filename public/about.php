@@ -16,8 +16,8 @@ echo page_banner(t('about_title'));
   <?= section_head(t('about_values_label'), t('about_values_title'), '', '', true) ?>
   <div class="grid2"><?php foreach (['vision' => 'eye', 'mission' => 'send'] as $s => $ic): if (!part($s)) { continue; } ?><article<?= part_tag($s) ?> class="gcard glass tilt"><?= icon($ic) ?><h3><?= e(l($pg($s), 'title')) ?></h3><div class="prose"><?= rich(l($pg($s), 'body')) ?></div></article><?php endforeach ?></div>
 </div></section><?php endif ?>
-<?php if (part('beliefs')): ?><section<?= part_tag('beliefs') ?> class="sec light" id="beliefs"><div class="wrap split top">
-  <div class="sticky"><?= section_head(t('about_beliefs_label'), l($pg('beliefs'), 'title')) ?><?php if ($pg('beliefs')['image']): ?><div class="arch beliefpic"><?= img($pg('beliefs')['image'], '', '(max-width:900px) 90vw, 420px') ?></div><?php endif ?></div>
+<?php if (part('beliefs')): ?><section<?= part_tag('beliefs') ?> class="sec light" id="beliefs" data-nosnippet><div class="wrap split top">
+  <div class="sticky"><a href="<?= e(url('misingi-ya-imani')) ?>" class="whole"><?= section_head(t('about_beliefs_label'), l($pg('beliefs'), 'title')) ?></a><?php if ($pg('beliefs')['image']): ?><div class="arch beliefpic"><?= img($pg('beliefs')['image'], '', '(max-width:900px) 90vw, 420px') ?></div><?php endif ?></div>
   <div class="prose beliefs"><?= fold(l($pg('beliefs'), 'body')) ?></div>
 </div></section><?php endif ?>
 <?php if (part('tag')): ?><section<?= part_tag('tag') ?> class="sec dark" id="tag"><div class="wrap narrow<?= $pg('tag')['image'] ? ' withlogo' : '' ?>">

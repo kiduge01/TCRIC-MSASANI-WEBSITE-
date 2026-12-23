@@ -10,6 +10,8 @@ $empty = array_filter([ // nothing to find there yet
     'books' => !val('SELECT COUNT(*) FROM books WHERE is_active = 1'),
 ]);
 $list = array_values(array_filter($list, static fn($x) => !isset($empty[$x[0]])));
+if (scripture_today()) { $list[] = ['neno-la-leo', date('Y-m-d')]; }
+if (part('beliefs', 'about')) { $list[] = ['misingi-ya-imani', null]; }
 foreach (['ministries' => 'is_active = 1', 'sermons' => "status = 'published'", 'news' => "status = 'published' AND published_at <= NOW()", 'articles' => "status = 'published' AND published_at <= NOW()", 'events' => "status = 'published'", 'gallery_albums' => 'is_active = 1'] as $t => $w) {
     foreach (rows("SELECT slug, updated_at FROM $t WHERE $w") as $r) { $list[] = [($t === 'gallery_albums' ? 'gallery' : $t) . '/' . $r['slug'], substr($r['updated_at'], 0, 10)]; }
 }

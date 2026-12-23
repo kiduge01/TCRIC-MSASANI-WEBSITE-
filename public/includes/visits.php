@@ -9,7 +9,7 @@ const VISIT_KEEP_DAYS = 760;          // two years and a month, so that a year c
 /** Pages with a list behind them: address => [table, column with the title]. */
 const VISIT_LISTS = ['news' => ['news', 'title_en'], 'articles' => ['articles', 'title_en'], 'sermons' => ['sermons', 'title_en'], 'ministries' => ['ministries', 'name_en'], 'events' => ['events', 'title_en'], 'gallery' => ['gallery_albums', 'title_en']];
 const VISIT_PAGES = ['' => 'nav_home', 'about' => 'nav_about_us', 'pastor' => 'nav_pastor', 'services' => 'nav_services', 'ministries' => 'nav_ministries', 'sermons' => 'nav_sermons', 'news' => 'nav_news', 'articles' => 'nav_articles', 'books' => 'nav_books', 'events' => 'nav_events',
-    'gallery' => 'nav_gallery', 'prayer' => 'nav_prayer', 'testimonies' => 'nav_testimonies', 'give' => 'nav_give', 'contact' => 'nav_contact', 'appointment' => 'nav_appointment', 'app' => 'nav_app', 'search' => 'search'];
+    'gallery' => 'nav_gallery', 'prayer' => 'nav_prayer', 'testimonies' => 'nav_testimonies', 'give' => 'nav_give', 'contact' => 'nav_contact', 'appointment' => 'nav_appointment', 'app' => 'nav_app', 'neno-la-leo' => 'scripture_label', 'misingi-ya-imani' => 'about_beliefs_label', 'search' => 'search'];
 
 function visits_on(): bool { return setting('visits_on') === '1'; }
 

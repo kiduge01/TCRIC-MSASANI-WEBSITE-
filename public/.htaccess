@@ -30,7 +30,10 @@ RewriteRule ^ministries/([a-z0-9-]+)/?$ ministry-single.php?slug=$1 [L,QSA]
 RewriteRule ^events/([a-z0-9-]+)\.ics$ event-single.php?slug=$1&ics=1 [L,QSA]
 RewriteRule ^events/([a-z0-9-]+)/?$ event-single.php?slug=$1 [L,QSA]
 RewriteRule ^gallery/([a-z0-9-]+)/?$ gallery-album.php?slug=$1 [L,QSA]
-RewriteRule ^(about|pastor|services|ministries|sermons|news|articles|books|events|gallery|prayer|testimonies|give|contact|appointment|app|search|newsletter)/?$ $1.php [L,QSA]
+RewriteRule ^(about|pastor|services|ministries|sermons|news|articles|books|events|gallery|prayer|testimonies|give|contact|appointment|app|search|newsletter|neno-la-leo|misingi-ya-imani)/?$ $1.php [L,QSA]
+
+# Short addresses that move on to the real page
+RewriteRule ^(maombi|tag-msasani|paschal-mande)/?$ go.php?to=$1 [L,NC,QSA]
 
 # Everything else that does not exist
 RewriteCond %{REQUEST_FILENAME} !-f
