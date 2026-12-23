@@ -11,7 +11,7 @@ return ['kind' => 'custom', 'title' => 'Website visitors',
         $on = !visits_on();
         save_setting('visits_on', $on ? '1' : '0');
         log_activity($on ? 'started counting' : 'stopped counting', 'visitors');
-        flash($on ? 'Visitors are counted again.' : 'Counting has stopped. The cookie question is gone from the website too.');
+        flash($on ? 'Visitors are counted again.' : 'Counting has stopped. The cookie bar is gone from the website too.');
     } elseif (post('do') === 'clear') {
         q('DELETE FROM visits');
         log_activity('deleted all numbers', 'visitors');
@@ -60,7 +60,7 @@ return ['kind' => 'custom', 'title' => 'Website visitors',
     foreach (['people' => 'Visitors', 'visits' => 'Visits', 'pages' => 'Pages opened'] as $k => $label) {
         echo '<div class="card">' . $label . '<b>' . number_format($now[$k]) . '</b>' . $change($k) . '</div>';
     }
-    echo '<div class="card">Came back on another day<b>' . number_format($again) . '</b><small>Only people who said yes to the cookie</small></div></div>';
+    echo '<div class="card">Came back on another day<b>' . number_format($again) . '</b><small>Only people who accepted cookies</small></div></div>';
 
     if (!$first) {
         echo '<section class="card"><h2>No visits yet</h2><p>The first visit shows here as soon as somebody opens the website.</p></section>';
@@ -87,7 +87,7 @@ return ['kind' => 'custom', 'title' => 'Website visitors',
             echo '</tbody></table></section>';
         }
     }
-    echo '<section class="card"><h2>How the counting works</h2><p class="help">Every visitor is asked once whether the website may use a cookie. "Yes" means they are recognised when they come back. Without an answer they are counted again as a new visitor each day. "No" means they are not counted at all. You can change the words of the question in Page editor, "Menu and bottom of every page". Visits older than two years are deleted by themselves.</p>'
+    echo '<section class="card"><h2>How the counting works</h2><p class="help">Visitors see a cookie bar until they answer it. Those who accept are recognised when they come back. Without an answer they are counted without a cookie, as a new visitor each day. Those who decline are not counted at all. You can change the words of the bar in Page editor, "Menu and bottom of every page". Visits older than two years are deleted by themselves.</p>'
         . '<div class="row pick"><form method="post">' . csrf_field() . '<input type="hidden" name="do" value="switch"><button class="b ghost">' . (visits_on() ? 'Stop counting' : 'Start counting') . '</button></form>'
         . ($first ? '<form method="post" data-confirm="Delete all visitor numbers? They cannot be brought back.">' . csrf_field() . '<input type="hidden" name="do" value="clear"><button class="b link">Delete all numbers</button></form>' : '') . '</div></section>';
 }];

@@ -286,8 +286,8 @@ return [
     'online_title' => 'Pray with us online',
     'online_text' => 'Join our prayer meeting on Google Meet, wherever you are.',
     'online_join' => 'Join online prayer',
-    'cookie_text' => 'We count visits to learn which pages help people. May we use a cookie to know when you come back? It does not hold your name.',
-    'cookie_yes' => 'Yes',
-    'cookie_no' => 'No, do not count me',
+    'cookie_text' => 'We use cookies to count visits and improve this website. They do not hold your name.',
+    'cookie_yes' => 'Accept Cookies',
+    'cookie_no' => 'Decline',
     'cookie_link' => 'Cookies',
 ];

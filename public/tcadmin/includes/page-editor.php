@@ -148,7 +148,7 @@ function editor_pages(): array
             'Menu' => $t(['nav_home' => 'Home', 'nav_about' => 'About (opens a list)', 'nav_about_us' => 'About us', 'nav_pastor' => 'Pastor and leaders', 'nav_ministries' => 'Ministries', 'nav_testimonies' => 'Testimonies', 'nav_services' => 'Service times', 'nav_sermons' => 'Sermons', 'nav_events' => 'Events',
                 'nav_more' => 'More (opens a list)', 'nav_news' => 'News', 'nav_articles' => 'Articles', 'nav_books' => 'Books', 'nav_gallery' => 'Gallery', 'nav_give' => 'Give', 'nav_appointment' => 'Appointments', 'nav_contact' => 'Contact', 'nav_app' => 'Install app, also the button at the top', 'nav_prayer' => 'Prayer button']),
             'Bottom of the page' => $t(['news_letter_title' => 'Newsletter, heading', 'news_letter_hint' => 'Newsletter, box']) + $s('footer_text') + $t(['footer_links' => 'First list', 'footer_connect' => 'Second list', 'footer_times' => 'Service times', 'footer_location' => 'Location', 'rights' => 'Last line'])
-                + (setting('visits_on') === '1' ? $t(['cookie_text' => 'Cookie question', 'cookie_yes' => 'Cookie question, yes', 'cookie_no' => 'Cookie question, no', 'cookie_link' => 'Link that opens the cookie question']) : []),
+                + (setting('visits_on') === '1' ? $t(['cookie_text' => 'Cookie bar, text', 'cookie_yes' => 'Cookie bar, accept button', 'cookie_no' => 'Cookie bar, decline', 'cookie_link' => 'Link that opens the cookie bar']) : []),
         ], [], ['newsletter' => 'Newsletter']],
     ];
     foreach ($pages['common'][2]['Menu'] as $k => $f) { // every link of the menu can be taken out, except Home, the two lists and the Prayer button

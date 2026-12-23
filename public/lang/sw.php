@@ -286,8 +286,8 @@ return [
     'online_title' => 'Omba nasi mtandaoni',
     'online_text' => 'Jiunge na maombi yetu kwenye Google Meet, popote ulipo.',
     'online_join' => 'Jiunge na maombi mtandaoni',
-    'cookie_text' => 'Tunahesabu ziara ili tujue kurasa zinazowasaidia watu. Je, tunaweza kutumia kidakuzi (cookie) kujua ukirudi? Hakihifadhi jina lako.',
-    'cookie_yes' => 'Ndiyo',
-    'cookie_no' => 'Hapana, msinihesabu',
+    'cookie_text' => 'Tunatumia vidakuzi (cookies) kuhesabu ziara na kuboresha tovuti hii. Havihifadhi jina lako.',
+    'cookie_yes' => 'Kubali vidakuzi',
+    'cookie_no' => 'Kataa',
     'cookie_link' => 'Vidakuzi (cookies)',
 ];

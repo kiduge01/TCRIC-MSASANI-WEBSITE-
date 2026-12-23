@@ -1,5 +1,5 @@
 <?php
-/** Called by main.js on every page view, and by the two buttons of the cookie notice. Answers with nothing. */
+/** Called by main.js on every page view, and by the two buttons of the cookie bar. Answers with nothing. */
 declare(strict_types=1);
 require __DIR__ . '/includes/bootstrap.php';
 require ROOT . '/includes/visits.php';
