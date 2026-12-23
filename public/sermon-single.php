@@ -14,5 +14,5 @@ echo page_banner($title, [t('nav_sermons') => url('sermons')]);
   <dl class="facts"><div><dt><?= icon('calendar') ?></dt><dd><?= e(format_date($s['sermon_date'])) ?></dd></div><?php if ($s['preacher']): ?><div><dt><?= e(t('sermon_preacher')) ?></dt><dd><?= e($s['preacher']) ?></dd></div><?php endif ?><?php if ($s['series']): ?><div><dt><?= e(t('sermon_series')) ?></dt><dd><a href="<?= e(url('sermons') . '?series=' . rawurlencode($s['series'])) ?>"><?= e($s['series']) ?></a></dd></div><?php endif ?></dl>
   <div class="prose"><p><?= nl2br(e(l($s, 'description'))) ?></p></div><?= share_buttons($title, abs_url('sermons/' . $s['slug'])) ?>
 </div></section>
-<?php if ($more): ?><section class="sec dark"><div class="wrap"><?= section_head(t('nav_sermons'), t('sermon_more')) ?><div class="grid3"><?php foreach ($more as $x) { echo sermon_card($x); } ?></div></div></section><?php endif;
+<?php if ($more && part('more')): ?><section<?= part_tag('more') ?> class="sec dark"><div class="wrap"><?= section_head(t('nav_sermons'), t('sermon_more')) ?><div class="grid3"><?php foreach ($more as $x) { echo sermon_card($x); } ?></div></div></section><?php endif;
 require __DIR__ . '/includes/footer.php';

@@ -7,7 +7,7 @@ header('Content-Type: text/html; charset=utf-8');
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1<?= empty($wide) ? '' : ', interactive-widget=resizes-content' ?>"><meta name="robots" content="noindex">
 <title><?= e($pageTitle) ?> | <?= e(setting('church_short')) ?> Admin</title>
 <?= icon_links() ?>
 <link rel="stylesheet" href="<?= e(url('tcadmin/assets/vendor/quill.snow.css')) ?>">

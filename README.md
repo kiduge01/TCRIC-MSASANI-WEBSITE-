@@ -87,7 +87,8 @@ Please also read the vision, mission and welcome message, which are drafts. What
 | To change | Open in the admin |
 |---|---|
 | Logo, icon, colours, phone, map, social links, Google text | Site settings |
-| Words and pictures of any page, with a live preview for mobile, tablet and desktop | Page editor |
+| Words and pictures of any page: tap them on the page itself, for mobile, tablet and desktop | Page editor |
+| Hide or delete a part of a page, or a link in the menu, and bring it back | Page editor: tap the part, then *Hide* or *Delete*. *All boxes* lists what is hidden |
 | Large pictures at the top of the homepage | Hero slides |
 | Which homepage sections show | Homepage |
 | Pastor's photo, welcome message, profile | Pastor |

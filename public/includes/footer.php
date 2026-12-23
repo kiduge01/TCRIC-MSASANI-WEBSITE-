@@ -1,8 +1,8 @@
-<?php /** Bottom of every public page. */ declare(strict_types=1); $fl = $_SESSION['nl_flash'] ?? null; unset($_SESSION['nl_flash']); ?>
+<?php /** Bottom of every public page. */ declare(strict_types=1); in_page(false); $fl = $_SESSION['nl_flash'] ?? null; unset($_SESSION['nl_flash']); ?>
 </main>
 <footer class="foot dark">
   <div class="wrap">
-    <div class="fnews" id="newsletter">
+    <?php if (part('newsletter', 'common')): ?><div class="fnews" id="newsletter"<?= part_tag('newsletter', 'common') ?>>
       <h2><?= e(t('news_letter_title')) ?></h2>
       <div>
         <form action="<?= e(url('newsletter')) ?>" method="post" class="pillform">
@@ -14,7 +14,7 @@
         </form>
         <?php if ($fl): ?><p class="notice <?= $fl[0] === 'ok' ? 'ok' : 'bad' ?>" role="status"><?= e($fl[1]) ?></p><?php endif ?>
       </div>
-    </div>
+    </div><?php endif ?>
     <div class="fcols">
       <div class="fbrand">
         <a href="<?= e(url('')) ?>" class="flogo"><img src="<?= e(logo_url()) ?>" alt="<?= e(setting('church_short')) ?>" loading="lazy"><span><?= e(setting('church_name')) ?></span></a>
@@ -23,9 +23,9 @@
         <p class="handle">@<?= e(setting('social_handle')) ?></p>
       </div>
       <div><h3><?= e(t('footer_links')) ?></h3><ul class="dots">
-        <?php foreach (['about' => 'nav_about_us', 'pastor' => 'nav_pastor', 'ministries' => 'nav_ministries', 'sermons' => 'nav_sermons', 'news' => 'nav_news', 'articles' => 'nav_articles'] as $h => $k): ?><li><a href="<?= e(url($h)) ?>"><?= e(t($k)) ?></a></li><?php endforeach ?></ul></div>
+        <?php foreach (['about' => 'nav_about_us', 'pastor' => 'nav_pastor', 'ministries' => 'nav_ministries', 'sermons' => 'nav_sermons', 'news' => 'nav_news', 'articles' => 'nav_articles'] as $h => $k): if (!part("nav-$h", 'common')) { continue; } ?><li<?= part_tag("nav-$h", 'common') ?>><a href="<?= e(url($h)) ?>"><?= e(t($k)) ?></a></li><?php endforeach ?></ul></div>
       <div><h3><?= e(t('footer_connect')) ?></h3><ul class="dots">
-        <?php foreach (['events' => 'nav_events', 'prayer' => 'nav_prayer', 'appointment' => 'nav_appointment', 'testimonies' => 'nav_testimonies', 'give' => 'nav_give', 'books' => 'nav_books', ...(has_albums() ? ['gallery' => 'nav_gallery'] : []), 'contact' => 'nav_contact', 'app' => 'nav_app'] as $h => $k): ?><li><a href="<?= e(url($h)) ?>"><?= e(t($k)) ?></a></li><?php endforeach ?></ul></div>
+        <?php foreach (['events' => 'nav_events', 'prayer' => 'nav_prayer', 'appointment' => 'nav_appointment', 'testimonies' => 'nav_testimonies', 'give' => 'nav_give', 'books' => 'nav_books', ...(has_albums() ? ['gallery' => 'nav_gallery'] : []), 'contact' => 'nav_contact', 'app' => 'nav_app'] as $h => $k): if (!part("nav-$h", 'common')) { continue; } ?><li<?= part_tag("nav-$h", 'common') ?>><a href="<?= e(url($h)) ?>"><?= e(t($k)) ?></a></li><?php endforeach ?></ul></div>
       <div><h3><?= e(t('footer_times')) ?></h3><ul class="ftimes">
         <?php foreach (services_week() as $d => [$day, $list]): foreach ($list as $s): if ($s['start_time'] && !$s['off']): ?><li><b><?= e(day_name($d) . ($s['special'] ? ' ' . format_date($day, false) : '')) ?></b> <?= e(service_time($s)) ?></li><?php endif; endforeach; endforeach ?>
         <li><a href="<?= e(url('services')) ?>"><?= e(t('timetable_full')) ?></a></li></ul>

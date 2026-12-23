@@ -97,7 +97,7 @@ function not_found(): never
 function setting(string $key, string $default = ''): string
 {
     $all = settings_all();
-    return isset($all[$key]) && $all[$key] !== '' ? (string) $all[$key] : $default;
+    return isset($all[$key]) && $all[$key] !== '' ? mark("s-$key", (string) $all[$key]) : $default;
 }
 
 function settings_all(bool $reload = false): array
@@ -125,7 +125,62 @@ function draft(string $part, ?array $set = null): array
 /** Rows of a table with the unsaved changes of the page editor laid over them. $key names the column that finds a row. */
 function with_draft(string $table, array $rows, string $key = 'id'): array
 {
-    return array_map(static fn($r) => (draft($table)[$r[$key]] ?? []) + $r, $rows);
+    $box = draft('marks') ? BOX_TABLES[$table] . '-' : '';
+    return array_map(static fn($r) => (draft($table)[$r[$key]] ?? []) + $r + ($table === 'pages' ? ['_part' => 'p-' . $r[$key]] : []) + ($box ? ['_box' => $box . $r[$key]] : []), $rows);
+}
+
+/** First letter of the page editor's box names for texts kept in a table. */
+const BOX_TABLES = ['pages' => 'p', 'hero_slides' => 'h', 'ministries' => 'm', 'services_timetable' => 'v', 'leaders' => 'd'];
+
+/**
+ * In the page editor's preview, every text that can be changed there gets invisible signs around it, line by line:
+ * which box it belongs to, which line of that box it is, and where it ends. assets/editor.js reads and removes them.
+ */
+function mark(string $box, string $text): string
+{
+    $m = draft('marks')[$box] ?? null;
+    if ($m === null || $text === '') {
+        return $text;
+    }
+    [$n, $rich] = $m;
+    $sign = static fn(string $x, int $i): string => trim($x) === '' ? $x : mb_chr(0xE100 + $n) . mb_chr(0xE080 + min($i, 126)) . $x . mb_chr(0xE0FF);
+    return $rich ? $sign($text, 0) : implode("\n", array_map($sign, explode("\n", $text), array_keys(explode("\n", $text))));
+}
+
+// ------------------------------------------------- parts of a page
+
+/** The page being shown, by its name in the page editor: home, about, ministry-single... */
+function page_name(?string $set = null): string
+{
+    static $name = null;
+    if ($set !== null) {
+        $name = $set;
+    }
+    return $name ??= str_replace('index', 'home', basename($_SERVER['SCRIPT_NAME'] ?? '', '.php'));
+}
+
+/** Parts and texts that were taken off a page in the page editor: name => hidden or deleted. Both can be brought back there. */
+function parts_off(string $page): array
+{
+    static $all = null;
+    $all ??= json_decode(settings_all()['page_parts'] ?? '', true) ?: [];
+    return draft('parts')[$page] ?? (is_array($all[$page] ?? null) ? $all[$page] : []);
+}
+
+/** Is this part of the page shown? */
+function part(string $name, ?string $page = null): bool { return !isset(parts_off($page ?? page_name())[$name]); }
+
+/** Tells the page editor where a part begins. Prints nothing for visitors. */
+function part_tag(string $name, ?string $page = null): string
+{
+    return draft('marks') && ($page ?? page_name()) === page_name() ? ' data-part="' . e($name) . '"' : '';
+}
+
+/** True between the page title and the footer: a text taken off a page stays in the menu, the title and at the bottom. */
+function in_page(?bool $set = null): bool
+{
+    static $in = false;
+    return $in = $set ?? $in;
 }
 
 /** The texts of the About and Give pages, by name. */
@@ -134,7 +189,7 @@ function page_texts(): array { return array_column(with_draft('pages', rows('SEL
 /** Setting stored in two languages (key_en / key_sw). */
 function setting_l(string $key): string
 {
-    return lang() === 'sw' && setting($key . '_sw') !== '' ? setting($key . '_sw') : setting($key . '_en');
+    return mark("s-$key", lang() === 'sw' && setting($key . '_sw') !== '' ? setting($key . '_sw') : setting($key . '_en'));
 }
 
 function save_setting(string $key, string $value): void
@@ -244,7 +299,7 @@ function youtube_thumb(?string $link): string
 function timetable(): array
 {
     static $rows = null;
-    return $rows ??= rows('SELECT * FROM services_timetable WHERE is_active = 1 ORDER BY day_of_week, start_time IS NULL, start_time, sort_order');
+    return $rows ??= with_draft('services_timetable', rows('SELECT * FROM services_timetable WHERE is_active = 1 ORDER BY day_of_week, start_time IS NULL, start_time, sort_order'));
 }
 
 /** The church zones, each with the ushers who may be shown to visitors. Empty until update.sql has added the tables. */

@@ -112,7 +112,7 @@ function icon(string $name, string $class = ''): string
         'heart' => '<path d="M12 20S4 15 4 9.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8 2.500C20 15 12 20 12 20z"/>', 'users' => '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.500a6.500 6.500 0 0 1 3.500 5.500"/>',
         'book' => '<path d="M12 6c-2-1.500-5-2-9-2v14c4 0 7 .5 9 2 2-1.500 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/>', 'music' => '<path d="M9 18V5l11-2v13"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/>',
         'home' => '<path d="m3 11 9-7 9 7M6 9.500V20h12V9.500"/>', 'child' => '<circle cx="12" cy="6" r="3"/><path d="M5 11c4 2 10 2 14 0M12 12.500V16m0 0-3 5m3-5 3 5"/>', 'shield' => '<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/><path d="M12 8v7M9.500 10.500h5"/>',
-        'pray' => '<path d="M12 4v9M12 13l-5 3-3 5M12 13l5 3 3 5M12 4c-2 1-3.500 4-4 8M12 4c2 1 3.500 4 4 8"/>', 'download' => '<path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/>', 'eye' => '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>', 'picture' => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 17 5-5 4 4 3-3 4 4"/><circle cx="15.500" cy="9" r="1.200"/>', 'video' => '<rect x="3" y="6" width="12" height="12" rx="2.500"/><path d="m15 10.500 6-3.500v10l-6-3.500"/>', 'plus' => '<path d="M12 5v14M5 12h14"/>',
+        'pray' => '<path d="M12 4v9M12 13l-5 3-3 5M12 13l5 3 3 5M12 4c-2 1-3.500 4-4 8M12 4c2 1 3.500 4 4 8"/>', 'download' => '<path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/>', 'eye' => '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>', 'eye-off' => '<path d="M4 4l16 16M9.500 5.800A9.600 9.600 0 0 1 12 5.500c6 0 9.500 6.500 9.500 6.500a17 17 0 0 1-3 3.700M6 7.600A16.500 16.500 0 0 0 2.500 12S6 18.500 12 18.500a9.700 9.700 0 0 0 4-.9M10 10a3 3 0 0 0 4.100 4.200"/>', 'picture' => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 17 5-5 4 4 3-3 4 4"/><circle cx="15.500" cy="9" r="1.200"/>', 'video' => '<rect x="3" y="6" width="12" height="12" rx="2.500"/><path d="m15 10.500 6-3.500v10l-6-3.500"/>', 'plus' => '<path d="M12 5v14M5 12h14"/>',
     ];
     static $solid = [
         'whatsapp' => 'M12 2a10 10 0 0 0-8.600 15L2 22l5.200-1.400A10 10 0 1 0 12 2zm0 18.200c-1.500 0-3-.4-4.200-1.200l-.3-.2-3.100.8.8-3-.2-.3A8.200 8.200 0 1 1 12 20.200zm4.500-6.100c-.2-.1-1.500-.7-1.700-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.700 6.700 0 0 1-3.300-2.900c-.3-.4.2-.4.7-1.300.1-.2 0-.3 0-.5l-.8-1.800c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.300-.8.800-1 1.700-1 2.200 0 1.300 1 2.600 1.100 2.800.1.2 1.900 3 4.700 4.200 1.800.7 2.400.8 3.300.6.500-.1 1.500-.6 1.700-1.200.2-.6.2-1.100.2-1.200-.1-.1-.3-.2-.5-.3z',
@@ -163,16 +163,19 @@ function pastor_photo(string $sizes = '100vw', string $class = ''): string
 function online_prayer(): string
 {
     $href = setting('online_prayer_link');
-    if (setting('online_prayer_show') !== '1' || !preg_match('~^https://~i', $href)) {
+    if (!part('online') || setting('online_prayer_show') !== '1' || !preg_match('~^https://~i', $href)) {
         return '';
     }
     $when = array_filter(array_map('trim', explode("\n", setting_l('online_prayer_when'))));
-    return '<div class="online glass"><div class="oicon">' . icon('video') . '</div><div><h3>' . e(t('online_title')) . '</h3><p>' . e(t('online_text')) . '</p>' . ($when ? '<ul class="otimes">' . implode('', array_map(static fn($w) => '<li>' . icon('clock') . '<span>' . e($w) . '</span></li>', $when)) . '</ul><p class="ozone">' . e(t('timetable_intro')) . '</p>' : '')
+    return '<div class="online glass"' . part_tag('online') . '><div class="oicon">' . icon('video') . '</div><div><h3>' . e(t('online_title')) . '</h3><p>' . e(t('online_text')) . '</p>' . ($when ? '<ul class="otimes">' . implode('', array_map(static fn($w) => '<li>' . icon('clock') . '<span>' . e($w) . '</span></li>', $when)) . '</ul><p class="ozone">' . e(t('timetable_intro')) . '</p>' : '')
         . '</div><a class="btn" href="' . e($href) . '" target="_blank" rel="noopener">' . icon('video') . '<span>' . e(t('online_join')) . '</span></a></div>';
 }
 
 function btn(string $href, string $label, string $class = ''): string
 {
+    if ($label === '') { // the words were taken off this page
+        return '';
+    }
     $ext = preg_match('~^https?://~i', $href) && !str_starts_with($href, abs_url(''));
     return '<a class="btn ' . e($class) . '" href="' . e($href) . '"' . ($ext ? ' target="_blank" rel="noopener"' : '') . '><span>' . e($label) . '</span>' . icon('arrow') . '</a>';
 }
@@ -189,7 +192,7 @@ function tone(?string $set = null): string
 
 function section_head(string $label, string $title, string $intro = '', string $button = '', bool $center = false, string $tag = 'h2'): string
 {
-    $h = '<header class="shead' . ($center ? ' center' : '') . '"><div><p class="pill">' . e($label) . "</p><$tag class=\"reveal-text\">" . e($title) . "</$tag></div>";
+    $h = '<header class="shead' . ($center ? ' center' : '') . '"><div>' . ($label !== '' ? '<p class="pill">' . e($label) . '</p>' : '') . ($title !== '' ? "<$tag class=\"reveal-text\">" . e($title) . "</$tag>" : '') . '</div>';
     if ($intro !== '' || $button !== '') {
         $h .= '<div class="shead-side">' . ($intro !== '' ? '<p>' . e($intro) . '</p>' : '') . $button . '</div>';
     }
@@ -202,6 +205,7 @@ function page_banner(string $title, array $crumbs = []): string
     foreach ($crumbs as $label => $href) {
         $out .= ' <span aria-hidden="true">/</span> <a href="' . e($href) . '">' . e($label) . '</a>';
     }
+    in_page(true); // from here on, texts taken off this page are left out
     return $out . ' <span aria-hidden="true">/</span> <span aria-current="page">' . e($title) . '</span></nav></div></section>';
 }
 

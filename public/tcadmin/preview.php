@@ -10,7 +10,14 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !can('pages') || !$which) {
     exit;
 }
 $lang = post('lang') === 'sw' ? 'sw' : 'en';
-[$parts] = editor_read(editor_fields($which), json_decode(post('changes', 2000000), true) ?: []);
+$changes = json_decode(post('changes', 2000000), true) ?: [];
+$fields = editor_fields($which);
+page_name(post('p', 20));
+if (isset($changes['x-parts'])) {
+    draft('parts', [post('p', 20) => editor_parts($which, json_decode((string) $changes['x-parts'], true))]);
+}
+[$parts] = editor_read($fields, $changes);
+draft('marks', editor_marks($fields));
 array_walk($parts, static fn($v, $part) => draft($part, $v));
 settings_all(true);
 lang($lang);
@@ -22,4 +29,6 @@ $_POST = $_GET = $_FILES = $_COOKIE = [];
 $_SESSION = ['csrf' => ''];
 $_SERVER['REQUEST_METHOD'] = 'GET';
 $_SERVER['REQUEST_URI'] = url($which[1]);
-require ROOT . '/' . ($which[1] ?: 'index') . '.php';
+[$file, $slug] = $which[5] ?? [$which[1] ?: 'index', ''];
+$_GET = $slug === '' ? [] : ['slug' => $slug];
+require ROOT . "/$file.php";

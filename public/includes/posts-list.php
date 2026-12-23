@@ -16,7 +16,7 @@ $meta = ['title' => $cat ? l($cat, 'name') : t("nav_$table"), 'description' => t
 require ROOT . '/includes/header.php';
 echo page_banner(t("nav_$table"));
 ?>
-<section class="sec light"><div class="wrap"><?= section_head(t("{$table}_label"), t("{$table}_title")) ?>
+<section<?= part_tag('main') ?> class="sec light"><div class="wrap"><?= section_head(t("{$table}_label"), t("{$table}_title")) ?>
   <div class="listbar"><nav class="chips" aria-label="<?= e(t('category')) ?>"><a href="<?= e(url($table)) ?>"<?= $cat ? '' : ' aria-current="true"' ?>><?= e(t('all')) ?></a><?php foreach ($cats as $c): ?><a href="<?= e(url($table) . '?category=' . rawurlencode($c['slug'])) ?>"<?= $cat && $cat['id'] === $c['id'] ? ' aria-current="true"' : '' ?>><?= e(l($c, 'name')) ?></a><?php endforeach ?></nav>
   <form class="pillform" method="get" role="search"><label class="sr" for="pq"><?= e(t('search')) ?></label><input id="pq" type="search" name="q" value="<?= e($term) ?>" placeholder="<?= e(t('search')) ?>"><button type="submit" aria-label="<?= e(t('search')) ?>"><?= icon('search') ?></button></form></div>
   <?php if ($list): ?><div class="grid3"><?php foreach ($list as $p) { echo post_card($p, $table); } ?></div><?= pagination($total, $per, $page) ?>

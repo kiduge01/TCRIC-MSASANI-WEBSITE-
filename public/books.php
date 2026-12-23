@@ -6,5 +6,5 @@ $meta = ['title' => t('nav_books'), 'description' => t('books_title')];
 require __DIR__ . '/includes/header.php';
 echo page_banner(t('nav_books'));
 ?>
-<section class="sec light"><div class="wrap"><?= section_head(t('books_label'), t('books_title')) ?><?php if ($list): ?><div class="grid3"><?php foreach ($list as $b) { echo book_card($b); } ?></div><?php else: ?><?= empty_note(t('books_none')) ?><?php endif ?></div></section>
+<section<?= part_tag('main') ?> class="sec light"><div class="wrap"><?= section_head(t('books_label'), t('books_title')) ?><?php if ($list): ?><div class="grid3"><?php foreach ($list as $b) { echo book_card($b); } ?></div><?php else: ?><?= empty_note(t('books_none')) ?><?php endif ?></div></section>
 <?php require __DIR__ . '/includes/footer.php';

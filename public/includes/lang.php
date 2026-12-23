@@ -42,6 +42,9 @@ function t(string $key, array $vars = []): string
             $custom[$k] = $texts + ($custom[$k] ?? []);
         }
     }
+    if (in_page() && !part("t-$key")) {
+        return '';
+    }
     $l = lang();
     $text = $custom[$key]["text_$l"] ?? '';
     if ($text === '') {
@@ -50,7 +53,7 @@ function t(string $key, array $vars = []): string
     foreach ($vars as $k => $v) {
         $text = str_replace('{' . $k . '}', (string) $v, $text);
     }
-    return $text;
+    return $vars ? $text : mark("t-$key", $text);
 }
 
 /** Do something in another language, for example write to a visitor in the language they use. */
@@ -70,7 +73,11 @@ function l(array $row, string $field): string
 {
     $first = lang();
     $other = $first === 'sw' ? 'en' : 'sw';
-    return (string) (($row["{$field}_$first"] ?? '') ?: ($row["{$field}_$other"] ?? ''));
+    if (isset($row['_part']) && in_page() && !part("{$row['_part']}-$field")) {
+        return '';
+    }
+    $text = (string) (($row["{$field}_$first"] ?? '') ?: ($row["{$field}_$other"] ?? ''));
+    return isset($row['_box']) ? mark("{$row['_box']}-$field", $text) : $text;
 }
 
 function day_name(int $n): string { return t('day_' . $n); }

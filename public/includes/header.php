@@ -32,6 +32,15 @@ $nav = [
     'contact' => t('nav_contact'),
     'app' => t('nav_app'),
 ];
+foreach ($nav as $h => &$item) { // links taken out of the menu in the page editor
+    if (is_array($item)) {
+        $item[1] = array_filter($item[1], static fn($x) => part("nav-$x", 'common'), ARRAY_FILTER_USE_KEY);
+    }
+    if (is_array($item) ? !$item[1] : !part("nav-$h", 'common')) {
+        unset($nav[$h]);
+    }
+}
+unset($item);
 $hex = static fn(string $k, string $d): string => preg_match('/^#[0-9a-f]{6}$/i', setting($k)) ? setting($k) : $d;
 $churchLd = [
     '@context' => 'https://schema.org', '@type' => 'Church', 'name' => $church, 'alternateName' => setting('church_short'), 'url' => abs_url(''),
@@ -87,16 +96,16 @@ header('Content-Type: text/html; charset=utf-8');
       <?php foreach ($nav as $href => $item): ?>
         <?php if (is_array($item)): $on = isset($item[1][$here]); ?>
         <li class="has"><button type="button" aria-expanded="false"<?= $on ? ' class="on"' : '' ?>><?= e($item[0]) ?><?= icon('down') ?></button>
-          <ul><?php foreach ($item[1] as $h => $label): ?><li><a href="<?= e(url($h)) ?>"<?= $here === $h ? ' class="on" aria-current="page"' : '' ?>><?= e($label) ?></a></li><?php endforeach ?></ul></li>
+          <ul><?php foreach ($item[1] as $h => $label): ?><li<?= part_tag("nav-$h", 'common') ?>><a href="<?= e(url($h)) ?>"<?= $here === $h ? ' class="on" aria-current="page"' : '' ?>><?= e($label) ?></a></li><?php endforeach ?></ul></li>
         <?php else: ?>
-        <li<?= $href === 'app' ? ' class="navapp" data-install' : '' ?>><a href="<?= e(url($href)) ?>"<?= $href === 'app' ? ' data-app-open' : '' ?><?= $here === $href && ($href !== '' || $path === '') ? ' class="on" aria-current="page"' : '' ?>><?= e($item) . ($href === 'app' ? icon('download') : '') ?></a></li>
+        <li<?= $href === 'app' ? ' class="navapp" data-install' : '' ?><?= $href === '' ? '' : part_tag("nav-$href", 'common') ?>><a href="<?= e(url($href)) ?>"<?= $href === 'app' ? ' data-app-open' : '' ?><?= $here === $href && ($href !== '' || $path === '') ? ' class="on" aria-current="page"' : '' ?>><?= e($item) . ($href === 'app' ? icon('download') : '') ?></a></li>
         <?php endif ?>
       <?php endforeach ?>
       </ul>
       <?= btn(url('prayer'), t('nav_prayer'), 'navcta') ?>
     </nav>
     <div class="tools">
-      <a class="appbtn" href="<?= e(url('app')) ?>" data-app-open data-install><?= icon('download') ?><span><?= e(t('nav_app')) ?></span></a>
+      <?php if (part('nav-app', 'common')): ?><a class="appbtn" href="<?= e(url('app')) ?>" data-app-open data-install><?= icon('download') ?><span><?= e(t('nav_app')) ?></span></a><?php endif ?>
       <a class="round" href="<?= e(url('search')) ?>" aria-label="<?= e(t('search')) ?>"><?= icon('search') ?></a>
       <div class="langs" role="group" aria-label="<?= e(t('language')) ?>"><a href="<?= e($langUrl('en')) ?>" hreflang="en" lang="en" aria-label="English"<?= lang() === 'en' ? ' aria-current="true"' : '' ?>>EN</a><a href="<?= e($langUrl('sw')) ?>" hreflang="sw" lang="sw" aria-label="Kiswahili"<?= lang() === 'sw' ? ' aria-current="true"' : '' ?>>SW</a></div>
       <?= btn(url('prayer'), t('nav_prayer'), 'topcta') ?>

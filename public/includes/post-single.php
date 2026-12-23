@@ -22,5 +22,5 @@ echo page_banner($title, [t("nav_$table") => url($table)]);
   <?= share_buttons($title, abs_url("$table/" . $p['slug'])) ?>
   <?php if ($byPastor): ?><aside class="author"><div class="portrait arch"><?= pastor_photo('(max-width:700px) 90vw, 400px') ?></div><div><span><?= e(t('written_by')) ?></span><b><?= e($author) ?></b><p><?= e(setting_l('pastor_title') . ', ' . setting('church_name')) ?></p><p><?= btn(url('pastor'), t('about_pastor_link')) ?></p></div></aside><?php endif ?>
 </div></article>
-<?php if ($more): ?><section class="sec dark"><div class="wrap"><?= section_head(t("{$table}_label"), t('related')) ?><div class="grid3"><?php foreach ($more as $x) { echo post_card($x, $table); } ?></div></div></section><?php endif;
+<?php if ($more && part('more')): ?><section<?= part_tag('more') ?> class="sec dark"><div class="wrap"><?= section_head(t("{$table}_label"), t('related')) ?><div class="grid3"><?php foreach ($more as $x) { echo post_card($x, $table); } ?></div></div></section><?php endif;
 require ROOT . '/includes/footer.php';

@@ -44,9 +44,9 @@ $meta = ['title' => t('nav_appointment'), 'description' => t('appt_intro')];
 require __DIR__ . '/includes/header.php';
 echo page_banner(t('nav_appointment'));
 ?>
-<section class="sec light"><div class="wrap split top">
+<section<?= part_tag('main') ?> class="sec light"><div class="wrap split top">
   <div><?= section_head(t('appt_label'), t('appt_title')) ?><p class="lead"><?= e(t('appt_intro')) ?></p>
-    <div class="callbox"><h3><?= e(t('appt_urgent')) ?></h3><p class="bignum"><a href="<?= e(phone_href()) ?>"><?= e(setting('phone')) ?></a></p><p><?= e(t('appt_urgent_text')) ?></p><p class="btns"><a class="btn" href="<?= e(phone_href()) ?>"><?= icon('phone') ?><span><?= e(t('call_us')) ?></span></a><a class="btn ghost" href="<?= e(whatsapp_url(t('contact_wa_msg'))) ?>" target="_blank" rel="noopener"><?= icon('whatsapp') ?><span>WhatsApp</span></a></p></div></div>
+    <?php if (part('phone')): ?><div<?= part_tag('phone') ?> class="callbox"><h3><?= e(t('appt_urgent')) ?></h3><p class="bignum"><a href="<?= e(phone_href()) ?>"><?= e(setting('phone')) ?></a></p><p><?= e(t('appt_urgent_text')) ?></p><p class="btns"><a class="btn" href="<?= e(phone_href()) ?>"><?= icon('phone') ?><span><?= e(t('call_us')) ?></span></a><a class="btn ghost" href="<?= e(whatsapp_url(t('contact_wa_msg'))) ?>" target="_blank" rel="noopener"><?= icon('whatsapp') ?><span>WhatsApp</span></a></p></div><?php endif ?></div>
 <?php if ($ok): ?>
   <div class="panel thanks" id="form" role="status"><?= icon('calendar') ?><h2><?= e(t('appt_ok_title', ['name' => $ok[0]])) ?></h2><p><?= e(t('appt_ok_text', ['way' => t('appt_way_' . $ok[1]), 'contact' => $ok[2]])) ?></p><p><?= e(t('appt_ok_wait')) ?></p><p class="btns"><?= btn(url(''), t('nav_home')) ?></p></div>
 <?php elseif ($types): ?>

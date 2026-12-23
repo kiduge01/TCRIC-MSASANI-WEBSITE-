@@ -2,11 +2,12 @@
 /**
  * The page editor: which texts and pictures belong to which page, how they are read, previewed and saved.
  * A box is named by where its content is kept:
- *   t-KEY wording (Text and labels), s-KEY a setting, p-NAME-FIELD a text in the pages table, h-ID-FIELD a slide of the homepage.
+ *   t-KEY wording (Text and labels), s-KEY a setting, p-NAME-FIELD a text in the pages table,
+ *   h-ID-FIELD a slide of the homepage, m-ID-FIELD a ministry, v-ID-FIELD a service, d-ID-FIELD a leader, x-parts what was taken off the page.
  */
 declare(strict_types=1);
 
-/** Every page that can be edited: name => [title, address, groups of boxes, other modules that feed the page]. */
+/** Every page that can be edited: name => [title, address, groups of boxes, other modules that feed the page, parts of the page, file and name for a page of one item]. */
 function editor_pages(): array
 {
     $settings = [];
@@ -43,7 +44,29 @@ function editor_pages(): array
         $slides['Large picture ' . ($i + 1)] = ["h-{$r['id']}-title" => ['label' => 'Title', 'type' => 'text', 'l' => true, 'required' => true], "h-{$r['id']}-subtitle" => ['label' => 'Short text', 'type' => 'textarea', 'l' => true, 'max' => 250],
             "h-{$r['id']}-button_text" => ['label' => 'Button text', 'type' => 'text', 'l' => true, 'max' => 60], "h-{$r['id']}-button_link" => ['label' => 'Button link', 'type' => 'link'], "h-{$r['id']}-image" => ['label' => 'Picture', 'type' => 'image']];
     }
-    $contact = $top('contact', 'label title intro');
+    $contact = $top('contact', 'label title intro') + $t(['call_us' => 'Phone', 'whatsapp_us' => 'WhatsApp', 'visit_us' => 'Address']) + $s('phone', 'address');
+    // Rows of a list that can be changed right on the page: one group of boxes for each row.
+    $list_rows = static function (string $module, string $letter, string $names, string $where) : array {
+        $mod = require ROOT . "/tcadmin/modules/$module.php";
+        $o = [];
+        foreach (rows("SELECT * FROM {$mod['table']} WHERE $where") as $r) {
+            foreach (explode(' ', $names) as $x) {
+                $f = $mod['fields'][$x];
+                unset($f['help'], $f['half']);
+                $o[$mod['singular'] . ': ' . ($r['name_en'] ?? $r['name'])]["$letter-{$r['id']}-$x"] = $f + ['need' => $module];
+            }
+        }
+        return $o;
+    };
+    $services = $list_rows('timetable', 'v', 'name description', 'is_active = 1 ORDER BY day_of_week, start_time IS NULL, start_time, sort_order');
+    $services_home = array_map(static fn($g) => array_filter($g, static fn($k) => str_ends_with($k, '-name'), ARRAY_FILTER_USE_KEY), $services);
+    $one = static fn(string $table, string $order): string => (string) val("SELECT slug FROM $table WHERE " . ($table === 'ministries' ? 'is_active = 1' : "status = 'published'") . ($table === 'news' || $table === 'articles' ? ' AND published_at <= NOW()' : '') . " ORDER BY $order LIMIT 1");
+    $slug = $one('ministries', "slug = 'zones', sort_order, id");
+    $home_parts = [];
+    foreach ((static fn() => require ROOT . '/tcadmin/modules/homepage.php')()['groups']['show']['fields'] as $k => $f) {
+        $home_parts[substr($k, 10)] = $f['label'];
+    }
+    $contact_parts = ['cards' => 'Contact boxes', 'map' => 'Map'];
     $prayer = $top('prayer', 'label title intro');
     $online = $s('online_prayer_show', 'online_prayer_link', 'online_prayer_when') + $t(['online_title' => 'Heading', 'online_text' => 'Text', 'online_join' => 'Button']);
     $app = $top('app', 'label title intro') + $t(['app_install' => 'Install button', 'app_how' => 'Steps button']);
@@ -67,58 +90,71 @@ function editor_pages(): array
             'Social media' => $show('social') + $top('social'),
             'Contact' => $show('contact') + $contact + $t(['f_send' => 'Button']),
             'Shared button' => $t(['view_all' => 'Button "View all"']),
-        ], ['slides', 'timetable', 'special', 'ministries', 'sermons', 'news', 'events', 'scriptures', 'books', 'testimonies']],
+        ] + $services_home + $list_rows('ministries', 'm', 'name summary image', 'is_active = 1 ORDER BY sort_order LIMIT 3'), ['slides', 'timetable', 'special', 'ministries', 'sermons', 'news', 'events', 'scriptures', 'books', 'testimonies'], ['hero' => '!Large pictures'] + $home_parts + ['online' => 'Online prayer'] + $contact_parts],
         'about' => ['About us', 'about', [
             'Top of the page' => $t(['about_title' => 'Page title', 'about_label' => 'Small label']) + $p('history') + $t(['about_pastor_link' => 'Button']),
             'Vision and mission' => $t(['about_values_label' => 'Small label', 'about_values_title' => 'Heading']),
             'Vision' => $p('vision', false), 'Mission' => $p('mission', false),
             'What we believe' => $t(['about_beliefs_label' => 'Small label']) + $p('beliefs'),
             'Tanzania Assemblies of God' => $s('affiliation') + $p('tag'),
-        ], ['pastor']],
+        ], ['pastor'], ['main' => '!Our history', 'values' => 'Vision and mission', 'vision' => 'Vision', 'mission' => 'Mission', 'beliefs' => 'What we believe', 'tag' => 'Tanzania Assemblies of God']],
         'pastor' => ['Pastor and leaders', 'pastor', [
             'Senior pastor' => $t(['leaders_title' => 'Page title']) + $s('pastor_photo', 'pastor_name', 'pastor_title', 'pastor_bio', 'pastor_welcome'),
             'Buttons' => $t(['nav_sermons' => 'First button', 'appt_ask' => 'Second button']),
             'Leaders' => $t(['leaders_label' => 'Small label', 'leaders_team' => 'Heading']),
-        ], ['pastor', 'leaders']],
+        ] + $list_rows('leaders', 'd', 'name role bio photo', 'is_active = 1 ORDER BY sort_order, id'), ['pastor', 'leaders'], ['main' => '!Senior pastor', 'leaders' => 'Leaders']],
         'services' => ['Service times', 'services', [
             'Top of the page' => $t(['services_title' => 'Page title', 'services_label' => 'Small label', 'services_heading' => 'Heading', 'services_intro' => 'Text', 'timetable_intro' => 'Text about the time']),
             'Contact' => $contact + $t(['directions' => 'Button']),
-        ], ['timetable', 'special']],
-        'ministries' => ['Ministries', 'ministries', $list('nav_ministries', $top('ministries', 'label title intro')) + ['Zones (on the page of the zones)' => $top('zones', 'label title intro')], ['ministries', 'zones']],
-        'sermons' => ['Sermons', 'sermons', $list('nav_sermons', $top('sermon', 'label') + $t(['sermon_all' => 'Heading']) + $s('live_image'), ['live_title' => 'Watch live, heading', 'live_text' => 'Watch live, text', 'sermon_channel' => 'YouTube button', 'filter' => 'Filter button']), ['sermons']],
-        'news' => ['News', 'news', $list('nav_news', $top('news')), ['news', 'categories']],
-        'articles' => ['Articles', 'articles', $list('nav_articles', $top('articles')), ['articles', 'categories']],
-        'books' => ['Books', 'books', $list('nav_books', $top('books')), ['books']],
-        'events' => ['Events', 'events', $list('nav_events', $top('events')), ['events']],
-        'gallery' => ['Gallery', 'gallery', ['Top of the page' => $t(['gallery_title' => 'Page title', 'gallery_label' => 'Small label', 'gallery_heading' => 'Heading'])], ['gallery']],
+        ] + $services, ['timetable', 'special'], ['main' => '!Service times', 'contact' => 'Contact'] + $contact_parts],
+        'ministries' => ['Ministries', 'ministries', $list('nav_ministries', $top('ministries', 'label title intro')) + $list_rows('ministries', 'm', 'name summary image', 'is_active = 1 ORDER BY sort_order, id'), ['ministries'], ['main' => '!List of ministries']],
+        'ministry-single' => ['The page of one ministry', 'ministries/' . $slug, ['Every ministry page' => $t(['ministries_label' => 'Small label', 'ministry_join' => 'Button', 'ministry_leader' => 'Leader', 'ministry_other' => 'Heading of the other ministries'])] + $list_rows('ministries', 'm', 'name summary body leader_name image', 'slug = ' . db()->quote($slug)),
+            ['ministries'], ['main' => '!About the ministry', 'verse' => 'Quotation', 'more' => 'More about the ministry', 'others' => 'Other ministries'], ['ministry-single', $slug]],
+        'zones' => ['Zones', 'ministries/zones', ['Zones' => $top('zones', 'label title intro') + $t(['zone_usher' => 'Word before a name', 'zone_office' => 'Button'])] + $list_rows('ministries', 'm', 'name summary body leader_name image', "slug = 'zones' AND is_active = 1"),
+            ['ministries', 'zones'], ['main' => '!About the zones', 'verse' => 'Quotation', 'more' => 'More about the zones', 'zones' => '!List of zones', 'others' => 'Other ministries'], ['ministry-single', 'zones']],
+        'sermons' => ['Sermons', 'sermons', $list('nav_sermons', $top('sermon', 'label') + $t(['sermon_all' => 'Heading']) + $s('live_image'), ['live_title' => 'Watch live, heading', 'live_text' => 'Watch live, text', 'sermon_channel' => 'YouTube button', 'filter' => 'Filter button']), ['sermons'], ['live' => 'Watch live', 'main' => '!List of sermons']],
+        'sermon-single' => ['The page of one sermon', 'sermons/' . ($slug = $one('sermons', 'sermon_date DESC, id DESC')), ['Every sermon page' => $t(['sermon_preacher' => 'Preacher', 'sermon_series' => 'Series', 'share' => 'Sharing', 'nav_sermons' => 'Small label of the other sermons', 'sermon_more' => 'Heading of the other sermons'])], ['sermons'], ['more' => 'More sermons'], ['sermon-single', $slug]],
+        'news' => ['News', 'news', $list('nav_news', $top('news')), ['news', 'categories'], ['main' => '!List of news']],
+        'news-single' => ['The page of one news story', 'news/' . ($slug = $one('news', 'published_at DESC')), ['Every news page' => $t(['share' => 'Sharing', 'news_label' => 'Small label of the other news', 'related' => 'Heading of the other news'])], ['news'], ['more' => 'More news'], ['news-single', $slug]],
+        'articles' => ['Articles', 'articles', $list('nav_articles', $top('articles')), ['articles', 'categories'], ['main' => '!List of articles']],
+        'article-single' => ['The page of one article', 'articles/' . ($slug = $one('articles', 'published_at DESC')), ['Every article page' => $t(['written_by' => 'Before the name', 'share' => 'Sharing', 'articles_label' => 'Small label of the other articles', 'related' => 'Heading of the other articles', 'about_pastor_link' => 'Button'])], ['articles'], ['more' => 'More articles'], ['article-single', $slug]],
+        'books' => ['Books', 'books', $list('nav_books', $top('books')), ['books'], ['main' => '!List of books']],
+        'events' => ['Events', 'events', $list('nav_events', $top('events')) + ['Lists' => $t(['events_upcoming' => 'Heading of the coming events', 'events_past' => 'Heading of the past events', 'events_none' => 'While there are none'])], ['events', 'special'], ['main' => '!Coming events', 'past' => 'Past events']],
+        'gallery' => ['Gallery', 'gallery', ['Top of the page' => $t(['gallery_title' => 'Page title', 'gallery_label' => 'Small label', 'gallery_heading' => 'Heading'])], ['gallery'], ['main' => '!Albums']],
         'prayer' => ['Prayer', 'prayer', [
             'Online prayer' => $online,
             'Top of the page' => $t(['nav_prayer' => 'Page title']) + $prayer + $t(['prayer_call' => 'Phone box']),
             'Form' => $t(['f_name' => 'Name', 'f_phone' => 'Phone', 'f_email_opt' => 'Email', 'prayer_request' => 'Request', 'prayer_confidential' => 'Confidential', 'prayer_send' => 'Button']),
-        ], []],
+        ], [], ['online' => 'Online prayer', 'main' => '!Prayer request', 'phone' => 'Phone box']],
         'appointment' => ['Appointments', 'appointment', [
             'Top of the page' => $t(['nav_appointment' => 'Page title']) + $top('appt', 'label title intro') + $t(['appt_urgent' => 'Phone box, heading', 'appt_urgent_text' => 'Phone box, text']),
             'Form' => $t(['appt_type' => 'Type', 'appt_choose' => 'Type, first line', 'appt_date' => 'Day', 'appt_part' => 'Time of day', 'f_name' => 'Name', 'f_phone' => 'Phone', 'f_email_opt' => 'Email', 'appt_reach' => 'How to answer', 'appt_area' => 'Where the visitor lives', 'appt_details' => 'More details', 'appt_private' => 'Privacy', 'appt_send' => 'Button']),
-        ], ['apptypes']],
-        'testimonies' => ['Testimonies', 'testimonies', $list('nav_testimonies', $t(['testimony_label' => 'Small label', 'testimony_title' => 'Heading', 'testimony_intro' => 'Text']), ['testimony_share' => 'Form, heading', 'testimony_review' => 'Form, text', 'testimony_yours' => 'Form, story', 'testimony_location' => 'Form, place']), ['testimonies']],
-        'give' => ['Give', 'give', ['Giving' => $p('give') + $t(['give_ask' => 'Button']), 'Verse' => $t(['give_verse' => 'Verse', 'give_verse_ref' => 'Where it is written'])], []],
+        ], ['apptypes'], ['main' => '!Appointment', 'phone' => 'Phone box']],
+        'testimonies' => ['Testimonies', 'testimonies', $list('nav_testimonies', $t(['testimony_label' => 'Small label', 'testimony_title' => 'Heading', 'testimony_intro' => 'Text']), ['testimony_share' => 'Form, heading', 'testimony_review' => 'Form, text', 'testimony_yours' => 'Form, story', 'testimony_location' => 'Form, place']), ['testimonies'], ['stories' => 'Testimonies', 'main' => '!Form']],
+        'give' => ['Give', 'give', ['Giving' => $p('give') + $t(['give_ask' => 'Button']), 'Verse' => $t(['give_verse' => 'Verse', 'give_verse_ref' => 'Where it is written'])], [], ['main' => '!Giving', 'verse' => 'Verse']],
         'contact' => ['Contact', 'contact', [
             'Top of the page' => $t(['nav_contact' => 'Page title']) + $contact + $t(['directions' => 'First button', 'appt_ask' => 'Second button']),
             'Form' => $t(['contact_form_title' => 'Heading', 'f_name' => 'Name', 'f_phone' => 'Phone', 'f_email_opt' => 'Email', 'f_subject' => 'Subject', 'f_message' => 'Message', 'f_send' => 'Button']),
-            'Contact boxes' => $t(['call_us' => 'Phone', 'whatsapp_us' => 'WhatsApp', 'visit_us' => 'Address']) + $s('phone', 'address'),
-        ], []],
+        ], [], ['main' => '!Contact form'] + $contact_parts],
         'app' => ['Install the app', 'app', [
             'Top of the page' => $t(['nav_app' => 'Page title']) + $app,
             'Steps, one on each line' => $t(['app_steps_title' => 'Small label', 'app_android' => 'Android, heading', 'app_android_steps' => 'Android, steps', 'app_iphone' => 'iPhone, heading', 'app_iphone_steps' => 'iPhone, steps', 'app_computer' => 'Computer, heading', 'app_computer_steps' => 'Computer, steps', 'app_inside' => 'Note below']),
             'Sharing, also in the popup' => $t(['app_share_title' => 'Heading', 'app_share_text' => 'Text', 'app_copy' => 'Copy button', 'app_send' => 'WhatsApp button']),
             'Popup of the Install app button' => $t(['app_popup' => 'Text']),
-        ], []],
+        ], [], ['main' => '!Install', 'steps' => 'Steps', 'share' => 'Sharing']],
         'common' => ['Menu and bottom of every page', '', [
             'Menu' => $t(['nav_home' => 'Home', 'nav_about' => 'About (opens a list)', 'nav_about_us' => 'About us', 'nav_pastor' => 'Pastor and leaders', 'nav_ministries' => 'Ministries', 'nav_testimonies' => 'Testimonies', 'nav_services' => 'Service times', 'nav_sermons' => 'Sermons', 'nav_events' => 'Events',
                 'nav_more' => 'More (opens a list)', 'nav_news' => 'News', 'nav_articles' => 'Articles', 'nav_books' => 'Books', 'nav_gallery' => 'Gallery', 'nav_give' => 'Give', 'nav_appointment' => 'Appointments', 'nav_contact' => 'Contact', 'nav_app' => 'Install app, also the button at the top', 'nav_prayer' => 'Prayer button']),
             'Bottom of the page' => $t(['news_letter_title' => 'Newsletter, heading', 'news_letter_hint' => 'Newsletter, box']) + $s('footer_text') + $t(['footer_links' => 'First list', 'footer_connect' => 'Second list', 'footer_times' => 'Service times', 'footer_location' => 'Location', 'rights' => 'Last line']),
-        ], []],
+        ], [], ['newsletter' => 'Newsletter']],
     ];
+    foreach ($pages['common'][2]['Menu'] as $k => $f) { // every link of the menu can be taken out, except Home, the two lists and the Prayer button
+        $to = ['t-nav_about_us' => 'about', 't-nav_about' => '', 't-nav_home' => '', 't-nav_more' => '', 't-nav_prayer' => ''][$k] ?? substr($k, 6);
+        if ($to !== '') {
+            $pages['common'][4]["nav-$to"] = 'Menu link ' . trim(strtok(lang_defaults('en')[substr($k, 2)], '('));
+        }
+    }
+    $pages = array_filter($pages, static fn($x) => !isset($x[5]) || $x[5][1] !== ''); // nothing published yet: no page to show
     // Leave out what this person may not change elsewhere either.
     foreach ($pages as &$page) {
         $page[2] = array_filter(array_map(static fn($g) => array_filter($g, static fn($f) => !isset($f['need']) || can($f['need'])), $page[2]));
@@ -135,7 +171,10 @@ function editor_values(array $fields): array
 {
     $custom = array_column(rows('SELECT * FROM translations'), null, 'tkey');
     $texts = array_column(rows('SELECT * FROM pages'), null, 'slug');
-    $slides = array_column(rows('SELECT * FROM hero_slides'), null, 'id');
+    $tables = [];
+    foreach (array_diff(BOX_TABLES, ['p']) as $table => $letter) {
+        $tables[$letter] = array_column(rows("SELECT * FROM $table"), null, 'id');
+    }
     $now = [];
     foreach ($fields as $name => $f) {
         foreach (field_columns($name, $f) as $col => $langName) {
@@ -144,7 +183,7 @@ function editor_values(array $fields): array
                 't' => ($custom[substr($key, 0, -3)]['text_' . substr($key, -2)] ?? '') ?: lang_defaults(substr($key, -2))[substr($key, 0, -3)] ?? '',
                 's' => settings_all()[$key] ?? '',
                 'p' => $texts[$key][$x] ?? '',
-                'h' => $slides[$key][$x] ?? '',
+                default => $tables[$from][$key][$x] ?? '',
             };
         }
     }
@@ -155,7 +194,7 @@ function editor_values(array $fields): array
 function editor_read(array $fields, array $sent): array
 {
     $_POST = array_filter($sent, 'is_string'); // the usual form checks read from here
-    $parts = ['labels' => [], 'settings' => [], 'pages' => [], 'hero_slides' => []];
+    $parts = ['labels' => [], 'settings' => []] + array_fill_keys(array_keys(BOX_TABLES), []);
     $bad = [];
     foreach ($fields as $name => $f) {
         foreach (field_columns($name, $f) as $col => $langName) {
@@ -180,7 +219,7 @@ function editor_read(array $fields, array $sent): array
             } elseif ($from === 's') {
                 $parts['settings'][$key] = (string) $v;
             } else {
-                $parts[$from === 'p' ? 'pages' : 'hero_slides'][$key][$x] = $v;
+                $parts[array_search($from, BOX_TABLES, true)][$key][$x] = $v;
             }
         }
     }
@@ -207,8 +246,36 @@ function editor_save(array $parts): void
     foreach ($parts['pages'] as $slug => $data) {
         update('pages', $data, (int) val('SELECT id FROM pages WHERE slug = ?', [$slug]));
     }
-    foreach ($parts['hero_slides'] as $id => $data) {
-        update('hero_slides', $data, (int) $id);
+    foreach (array_diff(array_keys(BOX_TABLES), ['pages']) as $table) {
+        foreach ($parts[$table] as $id => $data) {
+            update($table, $data, (int) $id);
+        }
     }
     db()->commit();
+}
+
+/** Boxes whose words can be typed in the preview: name => [number, is it formatted text]. */
+function editor_marks(array $fields): array
+{
+    $o = [];
+    foreach ($fields as $name => $f) {
+        if (in_array($f['type'], ['text', 'textarea', 'rich'], true)) {
+            $o[$name] = [count($o), $f['type'] === 'rich'];
+        }
+    }
+    return $o;
+}
+
+/** What was taken off the page, checked: name => hidden or deleted. A part whose title starts with "!" always stays. */
+function editor_parts(array $page, mixed $sent): array
+{
+    $may = array_filter($page[4], static fn($x) => $x[0] !== '!') + array_filter(editor_fields($page), static fn($k) => (bool) preg_match('/^[tp]-/', $k), ARRAY_FILTER_USE_KEY);
+    return array_filter(array_intersect_key(is_array($sent) ? $sent : [], $may), static fn($x) => $x === 'hidden' || $x === 'deleted');
+}
+
+function editor_save_parts(string $name, array $off): void
+{
+    $all = json_decode(setting('page_parts'), true) ?: [];
+    $all[$name] = $off;
+    save_setting('page_parts', json_encode(array_filter($all), JSON_UNESCAPED_UNICODE));
 }
