@@ -61,6 +61,14 @@ header('Content-Type: text/html; charset=utf-8');
 <!DOCTYPE html>
 <html lang="<?= lang() ?>">
 <head>
+<?php if (!draft('marks')): // the Google tag, exactly as Google gives it. Not in the page editor, so that editing is not counted ?>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KVS58HVJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<?php endif ?>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e($docTitle) ?></title>
