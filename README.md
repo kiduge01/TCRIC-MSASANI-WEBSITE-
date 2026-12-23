@@ -71,7 +71,7 @@ Your `.env`, the pictures and PDFs you uploaded, and everything you wrote in the
 
 ## 4. Before you announce the site
 
-The dashboard has a list called **Before you go live**. It shows what is still starter content, and each line leaves the list when it is done: weekday times, email, giving details, church history, pastor's profile, leaders, sample events and sample albums. 
+The dashboard has a list called **Before you go live**. It shows what is still starter content, and each line leaves the list when it is done: church history, pastor's profile, leaders, sample events and sample albums. 
 
 Some parts are hidden at the start, so that visitors see only what is real. They come back like this:
 
@@ -94,15 +94,17 @@ Please also read the vision, mission and welcome message, which are drafts. What
 | Pastor's photo, welcome message, profile | Pastor |
 | Service days and times | Service times |
 | Zones, with the names and numbers of their ushers | Zones and ushers |
+| Bank account for giving, and the church email | Site settings |
 | Online prayer: Google Meet link and times | Page editor, *Prayer*, or Site settings |
 | Requests for an appointment, and what visitors can ask for | Appointments, Appointment types |
+| How many people visit the website, what they open, where they come from; stop or restart the counting | Website visitors (a summary is on the dashboard) |
 | Christmas, a seminar week, a cancelled service | Special dates |
 | Menu names, headings, button texts | Text and labels |
 | Any picture, everywhere at once | Media library, *Replace* |
 
 Most boxes come in pairs, English and Kiswahili. If the Kiswahili box is empty, visitors see the English text.
 
-**Roles.** *Super Admin* opens everything. *Editor* manages the content, but not settings, users, appointments, prayer requests, messages or subscribers. *Media* manages sermons, the gallery and pictures only.
+**Roles.** *Super Admin* opens everything. *Editor* manages the content, but not settings, users, appointments, visitor numbers, prayer requests, messages or subscribers. *Media* manages sermons, the gallery and pictures only.
 
 **Appointments.** Visitors ask on the Appointments page. Open *Appointments* in the admin, give a day, time and place, or decline. The website then prepares a polite message in the visitor's language. You send it yourself with WhatsApp, SMS, email or a call, then press *I have told them*. The website does not send it by itself.
 

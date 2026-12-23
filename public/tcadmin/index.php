@@ -17,8 +17,19 @@ $cards = [ // module => [label, query]
 ];
 $recent = ['prayer' => ['Recent prayer requests', 'prayer_requests', 'request'], 'messages' => ['Recent messages', 'contact_messages', 'message']];
 $tasks = launch_tasks();
+require_once __DIR__ . '/includes/visitor-numbers.php';
 require __DIR__ . '/includes/admin-header.php';
 ?>
+<?php if (can('visitors')): ?>
+<section class="card visitors"><header><h2>Website visitors</h2><a href="<?= e(admin_url('visitors')) ?>">See all visitor numbers</a></header>
+<?php if (!visits_ready()): echo visitors_not_ready(); else:
+    $end = date('Y-m-d H:i:s', time() + 1);
+    $since = static fn(int $d): int => visit_totals(date('Y-m-d', strtotime('-' . ($d - 1) . ' days')), $end)['people']; ?>
+<?php if (!visits_on()): ?><p class="notice bad">Counting is switched off.</p><?php endif ?>
+<div class="vnow"><dl><div><dt>Today</dt><dd><?= number_format($since(1)) ?></dd></div><div><dt>Last 7 days</dt><dd><?= number_format($since(7)) ?></dd></div><div><dt>Last 30 days</dt><dd><?= number_format($since(30)) ?></dd></div><div><dt>On the website now</dt><dd><?= visits_now() ?></dd></div></dl>
+<div><h3>Visitors for each day</h3><?= visitor_chart(visit_steps(7), 'Visitors for each day', false) ?></div></div>
+<?php endif ?></section>
+<?php endif ?>
 <?php if ($tasks): ?>
 <section class="card todo"><h2>Before you go live</h2><p>These parts still show starter content. Each one leaves this list when it is done.</p>
 <ul><?php foreach ($tasks as [, , $text, $href]): ?><li><?= $href ? '<a href="' . e($href) . '">' . e($text) . '</a>' : e($text) ?></li><?php endforeach ?></ul></section>

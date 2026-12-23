@@ -29,6 +29,12 @@ return ['kind' => 'settings', 'title' => 'Site settings', 'groups' => [
         'map_embed' => ['label' => 'Google Maps embed code', 'type' => 'textarea', 'help' => 'In Google Maps, find the church, choose Share, then Embed a map, and paste the code here.'],
         'map_link' => ['label' => 'Directions link', 'type' => 'link', 'max' => 500, 'help' => 'The link you get from Share in Google Maps.'],
     ]],
+    'giving' => ['title' => 'Giving', 'help' => 'The bank account on the Give page. Check every digit: gifts are sent to this number. While the number is empty, the page shows no bank account.', 'fields' => [
+        'bank_name' => $text('Bank', ['half' => true, 'max' => 80]),
+        'bank_account' => $text('Account number', ['half' => true, 'max' => 40]),
+        'bank_holder' => $text('Account name', ['max' => 120]),
+        'bank_logo' => ['label' => 'Bank logo', 'type' => 'image'],
+    ]],
     'social' => ['title' => 'Social media', 'fields' => ['social_handle' => $text('Name shown with the links', ['max' => 60]), 'social_youtube' => $link('YouTube'), 'social_instagram' => $link('Instagram'), 'social_tiktok' => $link('TikTok'), 'social_facebook' => $link('Facebook')]],
     'colors' => ['title' => 'Colours', 'fields' => ['color_primary' => $color('Main colour (buttons, glow)'), 'color_accent' => $color('Highlight on dark backgrounds'), 'color_dark' => $color('Dark background'), 'color_light' => $color('Light background')]],
     'online' => ['title' => 'Online prayer', 'help' => 'The button on the Prayer page and in the prayer part of the homepage. Anyone can see this link, so let the meeting host decide who may enter.', 'fields' => [

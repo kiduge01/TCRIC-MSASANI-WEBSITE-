@@ -1,4 +1,6 @@
-<?php /** Bottom of every public page. */ declare(strict_types=1); in_page(false); $fl = $_SESSION['nl_flash'] ?? null; unset($_SESSION['nl_flash']); ?>
+<?php /** Bottom of every public page. */ declare(strict_types=1); in_page(false); $fl = $_SESSION['nl_flash'] ?? null; unset($_SESSION['nl_flash']);
+require_once ROOT . '/includes/visits.php';
+$count = visits_on() && http_response_code() < 400 && (!draft('marks') || page_name() === 'common'); ?>
 </main>
 <footer class="foot dark">
   <div class="wrap">
@@ -32,11 +34,12 @@
         <h3><?= e(t('footer_location')) ?></h3><p><?= e(setting_l('address')) ?></p>
         <p><a href="<?= e(phone_href()) ?>"><?= e(setting('phone')) ?></a><?php if (setting('email')): ?><br><a href="mailto:<?= e(setting('email')) ?>"><?= e(setting('email')) ?></a><?php endif ?></p></div>
     </div>
-    <p class="copy">© <?= date('Y') ?> <?= e(setting('church_name')) ?>. <?= e(t('rights')) ?></p>
+    <p class="copy">© <?= date('Y') ?> <?= e(setting('church_name')) ?>. <?= e(t('rights')) ?><?php if ($count): ?> <button type="button" data-cookies><?= e(t('cookie_link')) ?></button><?php endif ?></p>
   </div>
 </footer>
 <a class="wafab" href="<?= e(whatsapp_url(t('contact_wa_msg'))) ?>" target="_blank" rel="noopener" aria-label="<?= e(t('whatsapp_us')) ?>"><?= icon('whatsapp') ?></a>
+<?php if ($count) { require ROOT . '/includes/cookie-notice.php'; } ?>
 <?php require ROOT . '/includes/app-popup.php' ?>
-<script src="<?= e(asset('assets/js/main.js')) ?>" data-sw="<?= e(url('sw.js')) ?>" defer></script>
+<script src="<?= e(asset('assets/js/main.js')) ?>" data-sw="<?= e(url('sw.js')) ?>"<?php if ($count && !draft('marks')): ?> data-count="<?= e(url('visit.php')) ?>" data-page="<?= e($path) ?>"<?php endif ?> defer></script>
 </body>
 </html>

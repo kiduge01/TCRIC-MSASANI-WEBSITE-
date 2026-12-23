@@ -131,7 +131,9 @@ function editor_pages(): array
             'Form' => $t(['appt_type' => 'Type', 'appt_choose' => 'Type, first line', 'appt_date' => 'Day', 'appt_part' => 'Time of day', 'f_name' => 'Name', 'f_phone' => 'Phone', 'f_email_opt' => 'Email', 'appt_reach' => 'How to answer', 'appt_area' => 'Where the visitor lives', 'appt_details' => 'More details', 'appt_private' => 'Privacy', 'appt_send' => 'Button']),
         ], ['apptypes'], ['main' => '!Appointment', 'phone' => 'Phone box']],
         'testimonies' => ['Testimonies', 'testimonies', $list('nav_testimonies', $t(['testimony_label' => 'Small label', 'testimony_title' => 'Heading', 'testimony_intro' => 'Text']), ['testimony_share' => 'Form, heading', 'testimony_review' => 'Form, text', 'testimony_yours' => 'Form, story', 'testimony_location' => 'Form, place']), ['testimonies'], ['stories' => 'Testimonies', 'main' => '!Form']],
-        'give' => ['Give', 'give', ['Giving' => $p('give') + $t(['give_ask' => 'Button']), 'Verse' => $t(['give_verse' => 'Verse', 'give_verse_ref' => 'Where it is written'])], [], ['main' => '!Giving', 'verse' => 'Verse']],
+        'give' => ['Give', 'give', [
+            'Bank account' => $t(['give_here' => 'Heading']) + $s('bank_logo', 'bank_name', 'bank_account', 'bank_holder') + $t(['give_account' => 'Words above the number', 'give_holder' => 'Words above the name', 'give_copy' => 'Copy button', 'give_step1' => 'Step 1', 'give_step2' => 'Step 2', 'give_step3' => 'Step 3', 'give_send_wa' => 'WhatsApp button', 'give_send_mail' => 'Email button']),
+            'Giving' => $p('give') + $t(['give_ask' => 'Button']), 'Verse' => $t(['give_verse' => 'Verse', 'give_verse_ref' => 'Where it is written'])], [], ['bank' => 'Bank account', 'main' => '!Giving', 'verse' => 'Verse']],
         'contact' => ['Contact', 'contact', [
             'Top of the page' => $t(['nav_contact' => 'Page title']) + $contact + $t(['directions' => 'First button', 'appt_ask' => 'Second button']),
             'Form' => $t(['contact_form_title' => 'Heading', 'f_name' => 'Name', 'f_phone' => 'Phone', 'f_email_opt' => 'Email', 'f_subject' => 'Subject', 'f_message' => 'Message', 'f_send' => 'Button']),
@@ -145,7 +147,8 @@ function editor_pages(): array
         'common' => ['Menu and bottom of every page', '', [
             'Menu' => $t(['nav_home' => 'Home', 'nav_about' => 'About (opens a list)', 'nav_about_us' => 'About us', 'nav_pastor' => 'Pastor and leaders', 'nav_ministries' => 'Ministries', 'nav_testimonies' => 'Testimonies', 'nav_services' => 'Service times', 'nav_sermons' => 'Sermons', 'nav_events' => 'Events',
                 'nav_more' => 'More (opens a list)', 'nav_news' => 'News', 'nav_articles' => 'Articles', 'nav_books' => 'Books', 'nav_gallery' => 'Gallery', 'nav_give' => 'Give', 'nav_appointment' => 'Appointments', 'nav_contact' => 'Contact', 'nav_app' => 'Install app, also the button at the top', 'nav_prayer' => 'Prayer button']),
-            'Bottom of the page' => $t(['news_letter_title' => 'Newsletter, heading', 'news_letter_hint' => 'Newsletter, box']) + $s('footer_text') + $t(['footer_links' => 'First list', 'footer_connect' => 'Second list', 'footer_times' => 'Service times', 'footer_location' => 'Location', 'rights' => 'Last line']),
+            'Bottom of the page' => $t(['news_letter_title' => 'Newsletter, heading', 'news_letter_hint' => 'Newsletter, box']) + $s('footer_text') + $t(['footer_links' => 'First list', 'footer_connect' => 'Second list', 'footer_times' => 'Service times', 'footer_location' => 'Location', 'rights' => 'Last line'])
+                + (setting('visits_on') === '1' ? $t(['cookie_text' => 'Cookie question', 'cookie_yes' => 'Cookie question, yes', 'cookie_no' => 'Cookie question, no', 'cookie_link' => 'Link that opens the cookie question']) : []),
         ], [], ['newsletter' => 'Newsletter']],
     ];
     foreach ($pages['common'][2]['Menu'] as $k => $f) { // every link of the menu can be taken out, except Home, the two lists and the Prayer button

@@ -53,6 +53,9 @@ function require_login(): array
     if (!$u) {
         redirect(url('tcadmin/login.php'));
     }
+    if (!isset($_COOKIE['tcric_staff'])) { // people who look after the website are not counted as visitors
+        setcookie('tcric_staff', '1', ['expires' => time() + 365 * 86400, 'path' => url(''), 'secure' => is_https(), 'httponly' => true, 'samesite' => 'Lax']);
+    }
     if ($u['must_change_password'] && basename($_SERVER['SCRIPT_NAME']) !== 'password.php') {
         redirect(url('tcadmin/password.php'));
     }
@@ -126,7 +129,7 @@ function launch_tasks(): array
         ['pastor', mb_strlen(setting('pastor_bio_en')) < 250, "Write the pastor's profile, and ask for approval of the welcome message", admin_url('pastor')],
         ['settings', setting('email') === '', 'Add the church email address', admin_url('settings') . '#contact'],
         ['settings', str_contains(setting('map_embed'), 'CCBRT'), 'Paste the Google Maps code for the church itself (the map shows CCBRT Hospital now)', admin_url('settings') . '#contact'],
-        ['pages', str_contains($page('give'), 'we will confirm'), 'Add the mobile money and bank details to the Give page', admin_url('pages', ['p' => 'give'])],
+        ['settings', setting('bank_account') === '', 'Add the bank account for the Give page', admin_url('settings') . '#giving'],
         ['pages', mb_strlen($page('history')) < 450, 'Write the church history, and check the vision and mission', admin_url('pages', ['p' => 'about'])],
         ['leaders', !val('SELECT COUNT(*) FROM leaders WHERE is_active = 1'), 'Add the leadership team', admin_url('leaders')],
         ['events', (bool) val("SELECT COUNT(*) FROM events WHERE title_en LIKE 'Sample%'"), 'Replace the sample events', admin_url('events')],

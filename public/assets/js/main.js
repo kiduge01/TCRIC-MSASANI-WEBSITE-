@@ -252,6 +252,27 @@
     pop.addEventListener('click', ev => ev.target === pop && pop.close());
   }
 
+  /* Counting visits, and the question about the cookie. The page editor and the admin are never counted. */
+  const count = $('script[data-count]');
+  const tell = more => count && fetch(count.dataset.count, { method: 'POST', body: new URLSearchParams(more), keepalive: true }).catch(() => {});
+  if (count && !inside) {
+    const view = () => tell({
+      do: 'view', page: count.dataset.page, lang: root.lang, from: document.referrer,
+      tag: new URLSearchParams(location.search).get('utm_source') || (location.search.includes('fbclid=') ? 'facebook' : ''),
+      app: running ? 1 : 0, touch: navigator.maxTouchPoints > 1 ? 1 : 0, zone: Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+    });
+    document.prerendering ? document.addEventListener('prerenderingchange', view, { once: true }) : view();
+  }
+  const cookies = $('#cookies:not(.still)');
+  if (cookies && !inside) {
+    const room = () => root.style.setProperty('--ask', cookies.hidden ? '0px' : cookies.offsetHeight + 12 + 'px'); // the WhatsApp button moves up
+    const open = yes => { cookies.hidden = !yes; room(); };
+    addEventListener('resize', room);
+    if ('open' in cookies.dataset) open(true);
+    $('[data-cookies]')?.addEventListener('click', () => { open(true); $('button', cookies).focus(); });
+    $$('[data-cookie]', cookies).forEach(b => b.addEventListener('click', () => { tell({ do: b.dataset.cookie }); open(false); }));
+  }
+
   /* Copy link */
   $$('[data-copy]').forEach(b => b.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(b.dataset.copy); }
