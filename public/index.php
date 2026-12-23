@@ -22,7 +22,6 @@ tone('dark');
   <div class="hero-bg" data-depth="-14">
     <?php foreach ($slides as $i => $s): ?><div class="hbg<?= $i ? '' : ' on' ?>"><?= $i ? str_replace(' src=', ' data-src=', str_replace(' srcset=', ' data-srcset=', img($s['image'], '', '100vw'))) : img($s['image'], '', '100vw', '', true) ?></div><?php endforeach ?>
   </div>
-  <canvas class="rays" aria-hidden="true"></canvas>
   <div class="wrap hero-in">
     <div class="hero-logo" data-depth="26"><img src="<?= e(logo_url()) ?>" alt="" width="382" height="200"></div>
     <h1 data-depth="14"><?= e(setting('church_name')) ?></h1>

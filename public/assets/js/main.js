@@ -59,7 +59,7 @@
     });
   }
 
-  /* Hero: slides, depth on mouse move, light rays */
+  /* Hero: slides, depth on mouse move */
   const hero = $('[data-hero]');
   if (hero) {
     const slides = $$('.hslide', hero), pics = $$('.hbg', hero), dots = $$('.dot', hero);
@@ -107,51 +107,6 @@
         });
       });
     }
-    const start = () => rays($('.rays', hero));
-    'requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 2000 }) : setTimeout(start, 800);
-  }
-
-  /* Rays of light and floating dust behind the logo, drawn by a small WebGL shader */
-  function rays(cv) {
-    const gl = cv && cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
-    if (!gl) { cv?.remove(); return; }
-    const frag = `precision mediump float;uniform vec2 r;uniform float t;uniform vec3 c;
-      float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
-      float n(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h(vec2(i,1.)),h(vec2(i+1.,1.)),f);}
-      void main(){vec2 u=(gl_FragCoord.xy-r*vec2(.5,1.04))/r.y;float a=atan(u.x,-u.y),d=length(u);
-        float b=n(a*9.+t*.12)*.6+n(a*23.-t*.17)*.4;b=pow(b,2.6)*smoothstep(1.5,.1,d)*smoothstep(1.35,.2,abs(a));
-        float g=.13*exp(-d*2.2);vec2 q=gl_FragCoord.xy/r.y*13.;q.y-=t*.16;q.x+=sin(t*.1+q.y)*.2;vec2 id=floor(q);vec2 f=fract(q)-.5;
-        vec2 o=vec2(h(id),h(id+7.))-.5;float s=smoothstep(.05,.0,length(f-o*.7))*step(.72,h(id+3.))*(.4+.6*sin(t*.8+h(id)*40.));
-        vec3 k=mix(c,vec3(1.,.93,.88),.35)*b*.62+c*g+vec3(1.,.85,.8)*max(s,0.)*.35;gl_FragColor=vec4(k,1.);}`;
-    const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
-    const p = gl.createProgram();
-    gl.attachShader(p, make(gl.VERTEX_SHADER, 'attribute vec2 v;void main(){gl_Position=vec4(v,0.,1.);}'));
-    gl.attachShader(p, make(gl.FRAGMENT_SHADER, frag));
-    gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { cv.remove(); return; }
-    gl.useProgram(p);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const v = gl.getAttribLocation(p, 'v');
-    gl.enableVertexAttribArray(v);
-    gl.vertexAttribPointer(v, 2, gl.FLOAT, false, 0, 0);
-    const col = getComputedStyle(root).getPropertyValue('--primary').trim();
-    const rgb = /^#[0-9a-f]{6}$/i.test(col) ? [1, 3, 5].map(i => parseInt(col.substr(i, 2), 16) / 255) : [0.75, 0.08, 0.18];
-    gl.uniform3fv(gl.getUniformLocation(p, 'c'), rgb);
-    const ur = gl.getUniformLocation(p, 'r'), ut = gl.getUniformLocation(p, 't');
-    const size = () => {
-      const k = innerWidth < 800 ? 0.45 : 0.5; // soft light does not need full sharpness
-      cv.width = Math.max(1, cv.clientWidth * k); cv.height = Math.max(1, cv.clientHeight * k);
-      gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(ur, cv.width, cv.height);
-    };
-    const draw = s => { gl.uniform1f(ut, s); gl.drawArrays(gl.TRIANGLES, 0, 3); };
-    size(); draw(8);
-    addEventListener('resize', () => { size(); draw(8); });
-    if (calm) return;
-    let seen = true, last = 0;
-    new IntersectionObserver(l => { seen = l[0].isIntersecting; }).observe(cv);
-    const loop = ms => { requestAnimationFrame(loop); if (seen && !document.hidden && ms - last > 33) { last = ms; draw(8 + ms / 1000); } };
-    requestAnimationFrame(loop);
   }
 
   /* Next-service countdown, corrected to the server's clock */
