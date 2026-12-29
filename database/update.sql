@@ -274,3 +274,9 @@ UPDATE settings SET svalue = 'TCRIC Msasani ni kanisa lililopo Dar es Salaam, mk
 -- An earlier copy of this file added one sentence about TAG Msasani to the About page. The church is choosing its own words, so it is taken out again.
 UPDATE pages SET body_en = REPLACE(body_en, ' Many people know us simply as TAG Msasani.', '') WHERE slug = 'tag';
 UPDATE pages SET body_sw = REPLACE(body_sw, ' Watu wengi wanatufahamu kwa jina la TAG Msasani.', '') WHERE slug = 'tag';
+
+-- 20. Homepage title and description for wider searches, such as "TAG church Dar es Salaam" (29 December 2026). Only where the earlier wording is still there.
+UPDATE settings SET svalue = 'TCRIC Msasani | TAG Church in Dar es Salaam' WHERE skey = 'seo_title_en' AND svalue = 'TCRIC Msasani | The City of Refuge International Church';
+UPDATE settings SET svalue = 'Mji wa Makimbilio TAG Msasani | Dar es Salaam' WHERE skey = 'seo_title_sw' AND svalue = 'TCRIC Msasani | The City of Refuge International Church';
+UPDATE settings SET svalue = 'The City of Refuge International Church (TCRIC) is a church in Msasani, Dar es Salaam, led by Pastor Paschal Mande. Join us on Sunday at 7:00 AM or 10:00 AM.' WHERE skey = 'seo_description_en' AND svalue = 'TCRIC Msasani is a church in Dar es Salaam, opposite CCBRT Hospital, led by Pastor Paschal Mande. Join us on Sunday at 7:00 AM or 10:00 AM.';
+UPDATE settings SET svalue = 'TCRIC Msasani (Mji wa Makimbilio) ni kanisa la Dar es Salaam linaloongozwa na Mchungaji Paschal Mande. Karibu Jumapili saa 1:00 au saa 4:00 asubuhi.' WHERE skey = 'seo_description_sw' AND svalue = 'TCRIC Msasani ni kanisa lililopo Dar es Salaam, mkabala na Hospitali ya CCBRT, likiongozwa na Mchungaji Paschal Mande. Karibu Jumapili saa 1:00 au saa 4:00 asubuhi.';

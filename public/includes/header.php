@@ -8,7 +8,7 @@ declare(strict_types=1);
 $meta = ($meta ?? []) + ['title' => '', 'seo_title' => '', 'description' => '', 'image' => '', 'type' => 'website', 'jsonld' => [], 'body_class' => '', 'noindex' => false];
 $church = setting('church_name');
 $pageTitle = $meta['seo_title'] ?: $meta['title'];
-$docTitle = $pageTitle !== '' ? $pageTitle . ' | ' . site_name() : (setting_l('seo_title') ?: $church);
+$docTitle = $pageTitle !== '' ? $pageTitle . (str_contains($pageTitle, $church) ? '' : ' | ' . site_name()) : (setting_l('seo_title') ?: $church);
 $desc = $meta['description'] !== '' ? $meta['description'] : setting_l('seo_description');
 if (mb_strlen($desc) < 60) { // too short for Google: add the general description
     $desc = mb_strimwidth(rtrim($desc, '.') . '. ' . setting_l('seo_description'), 0, 158, '…');
@@ -43,15 +43,16 @@ foreach ($nav as $h => &$item) { // links taken out of the menu in the page edit
 }
 unset($item);
 $hex = static fn(string $k, string $d): string => preg_match('/^#[0-9a-f]{6}$/i', setting($k)) ? setting($k) : $d;
+$tagName = in_array($here, ['', 'about'], true); // the TAG name belongs to the homepage and the About page, for search only
 $churchLd = [
     '@context' => 'https://schema.org', '@type' => 'Church', '@id' => abs_url('') . '#church', 'name' => $church,
-    'alternateName' => array_values(array_unique([setting('church_short'), site_name(), ...($here === 'about' ? ['TAG Msasani'] : [])])), 'url' => abs_url(''),
+    'alternateName' => array_values(array_unique([setting('church_short'), site_name(), ...($tagName ? ['TAG Msasani'] : [])])), 'url' => abs_url(''),
     'logo' => abs_url(setting('site_logo_png') ?: setting('site_logo')), 'image' => abs_url(setting('og_image', 'assets/img/og-default.jpg')), 'telephone' => setting('phone'), 'email' => setting('email'),
     'address' => ['@type' => 'PostalAddress', 'streetAddress' => setting('address_en'), 'addressLocality' => 'Dar es Salaam', 'addressCountry' => 'TZ'],
-    'hasMap' => setting('map_link'),
+    'hasMap' => setting('map_link'), 'geo' => church_position(), 'openingHours' => opening_hours(), 'description' => setting_l('seo_description'),
     'sameAs' => array_values(array_filter(array_map(static fn($k) => setting("social_$k"), ['youtube', 'instagram', 'tiktok', 'facebook']))),
 ];
-if ($here === 'about') { // the TAG name belongs on the About page only
+if ($tagName) {
     $churchLd['parentOrganization'] = ['@type' => 'Organization', 'name' => 'Tanzania Assemblies of God', 'alternateName' => 'TAG'];
 }
 $churchLd = array_filter($churchLd);

@@ -107,6 +107,7 @@ function editor_pages(): array
         'services' => ['Service times', 'services', [
             'Top of the page' => $t(['services_title' => 'Page title', 'services_label' => 'Small label', 'services_heading' => 'Heading', 'services_intro' => 'Text', 'timetable_intro' => 'Text about the time']),
             'Contact' => $contact + $t(['directions' => 'Button']),
+            'On Google' => $t(['services_seo_title' => 'Title in search results']),
         ] + $services, ['timetable', 'special'], ['main' => '!Service times', 'contact' => 'Contact'] + $contact_parts],
         'ministries' => ['Ministries', 'ministries', $list('nav_ministries', $top('ministries', 'label title intro')) + $list_rows('ministries', 'm', 'name summary image', 'is_active = 1 ORDER BY sort_order, id'), ['ministries'], ['main' => '!List of ministries']],
         'ministry-single' => ['The page of one ministry', 'ministries/' . $slug, ['Every ministry page' => $t(['ministries_label' => 'Small label', 'ministry_join' => 'Button', 'ministry_leader' => 'Leader', 'ministry_other' => 'Heading of the other ministries'])] + $list_rows('ministries', 'm', 'name summary body leader_name image', 'slug = ' . db()->quote($slug)),
@@ -143,7 +144,10 @@ function editor_pages(): array
         'contact' => ['Contact', 'contact', [
             'Top of the page' => $t(['nav_contact' => 'Page title']) + $contact + $t(['directions' => 'First button', 'appt_ask' => 'Second button']),
             'Form' => $t(['contact_form_title' => 'Heading', 'f_name' => 'Name', 'f_phone' => 'Phone', 'f_email_opt' => 'Email', 'f_subject' => 'Subject', 'f_message' => 'Message', 'f_send' => 'Button']),
-        ], [], ['main' => '!Contact form'] + $contact_parts],
+            'Questions' => $t(['ask_label' => 'Small label', 'ask_title' => 'Heading', 'ask_where' => 'Question 1', 'ask_where_a' => 'Answer 1. {address} becomes the address', 'ask_sunday' => 'Question 2', 'ask_sunday_a' => 'Answer 2. {times} comes from the timetable', 'ask_week' => 'Question 3', 'ask_week_a' => 'Answer 3',
+                'ask_book' => 'Question 4', 'ask_book_a' => 'Answer 4', 'ask_pastor' => 'Question 5', 'ask_pastor_a' => 'Answer 5', 'ask_prayer' => 'Question 6', 'ask_prayer_a' => 'Answer 6', 'ask_give' => 'Question 7', 'ask_give_a' => 'Answer 7']),
+            'On Google' => $t(['contact_seo_title' => 'Title in search results', 'contact_seo_text' => 'Text in search results']),
+        ], [], ['main' => '!Contact form', 'questions' => 'Questions'] + $contact_parts],
         'app' => ['Install the app', 'app', [
             'Top of the page' => $t(['nav_app' => 'Page title']) + $app,
             'Steps, one on each line' => $t(['app_steps_title' => 'Small label', 'app_android' => 'Android, heading', 'app_android_steps' => 'Android, steps', 'app_iphone' => 'iPhone, heading', 'app_iphone_steps' => 'iPhone, steps', 'app_computer' => 'Computer, heading', 'app_computer_steps' => 'Computer, steps', 'app_inside' => 'Note below']),

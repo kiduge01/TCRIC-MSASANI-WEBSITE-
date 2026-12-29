@@ -312,6 +312,19 @@ function timetable(): array
     return $rows ??= with_draft('services_timetable', rows('SELECT * FROM services_timetable WHERE is_active = 1 ORDER BY day_of_week, start_time IS NULL, start_time, sort_order'));
 }
 
+/** The weekly services for search engines, such as "Su 07:00-09:00". */
+function opening_hours(): array
+{
+    $list = array_filter(timetable(), static fn($s) => $s['start_time'] && $s['end_time']);
+    return array_values(array_map(static fn($s) => ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'][$s['day_of_week'] - 1] . ' ' . substr($s['start_time'], 0, 5) . '-' . substr($s['end_time'], 0, 5), $list));
+}
+
+/** The place on the map for search engines, read from the Google Maps code in the settings. */
+function church_position(): array
+{
+    return preg_match('/!2d(-?[\d.]+)!3d(-?[\d.]+)/', setting('map_embed'), $m) ? ['@type' => 'GeoCoordinates', 'latitude' => (float) $m[2], 'longitude' => (float) $m[1]] : [];
+}
+
 /** The church zones, each with the ushers who may be shown to visitors. Empty until update.sql has added the tables. */
 function zones(): array
 {

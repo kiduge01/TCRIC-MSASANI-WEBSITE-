@@ -13,7 +13,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     if ($error === '') { flash(t('contact_sent')); redirect(url('contact') . '#form'); }
 }
-$meta = ['title' => t('nav_contact'), 'description' => t('contact_intro') . ' ' . setting('phone')];
+require __DIR__ . '/includes/questions.php';
+$questions = part('questions') ? visitor_questions() : [];
+$meta = ['title' => t('nav_contact'), 'seo_title' => t('contact_seo_title'), 'description' => t('contact_seo_text') . ' ' . setting('phone'),
+    'jsonld' => $questions ? ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_map(static fn($x) => ['@type' => 'Question', 'name' => $x[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $x[1]]], $questions)] : []];
 require __DIR__ . '/includes/header.php';
 echo page_banner(t('nav_contact'));
 ?>
@@ -24,4 +27,8 @@ echo page_banner(t('nav_contact'));
     <button class="btn" type="submit"><span><?= e(t('f_send')) ?></span><?= icon('send') ?></button></form></div>
   <?php require __DIR__ . '/includes/contact-cards.php' ?>
 </div></section>
+<?php if ($questions): ?><section<?= part_tag('questions') ?> class="sec dark" id="questions"><div class="wrap split top">
+  <div class="sticky"><?= section_head(t('ask_label'), t('ask_title')) ?></div>
+  <div class="beliefs asks"><?php foreach ($questions as $n => [$q, $a, $link]): ?><details<?= $n < 2 ? ' open' : '' ?>><summary><h3><?= e($q) ?></h3><?= icon('down') ?></summary><div><p><?= e($a) ?></p><?= $link ?></div></details><?php endforeach ?></div>
+</div></section><?php endif ?>
 <?php require __DIR__ . '/includes/footer.php';

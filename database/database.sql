@@ -570,10 +570,10 @@ INSERT INTO settings (skey, svalue) VALUES
   ('live_image', 'https://images.unsplash.com/photo-1665391222532-9940e1a75660?auto=format&fit=crop&q=75&w=1600'),
   ('footer_text_en', 'A church family in Msasani where people meet God, learn His Word and find people to walk with.'),
   ('footer_text_sw', 'Familia ya kanisa Msasani ambapo watu hukutana na Mungu, hujifunza Neno Lake na kupata watu wa kutembea nao.'),
-  ('seo_title_en', 'TCRIC Msasani | The City of Refuge International Church'),
-  ('seo_title_sw', 'TCRIC Msasani | The City of Refuge International Church'),
-  ('seo_description_en', 'TCRIC Msasani is a church in Dar es Salaam, opposite CCBRT Hospital, led by Pastor Paschal Mande. Join us on Sunday at 7:00 AM or 10:00 AM.'),
-  ('seo_description_sw', 'TCRIC Msasani ni kanisa lililopo Dar es Salaam, mkabala na Hospitali ya CCBRT, likiongozwa na Mchungaji Paschal Mande. Karibu Jumapili saa 1:00 au saa 4:00 asubuhi.');
+  ('seo_title_en', 'TCRIC Msasani | TAG Church in Dar es Salaam'),
+  ('seo_title_sw', 'Mji wa Makimbilio TAG Msasani | Dar es Salaam'),
+  ('seo_description_en', 'The City of Refuge International Church (TCRIC) is a church in Msasani, Dar es Salaam, led by Pastor Paschal Mande. Join us on Sunday at 7:00 AM or 10:00 AM.'),
+  ('seo_description_sw', 'TCRIC Msasani (Mji wa Makimbilio) ni kanisa la Dar es Salaam linaloongozwa na Mchungaji Paschal Mande. Karibu Jumapili saa 1:00 au saa 4:00 asubuhi.');
 
 INSERT INTO hero_slides (image, title_en, title_sw, subtitle_en, subtitle_sw, button_text_en, button_text_sw, button_link, sort_order) VALUES
   ('https://images.unsplash.com/photo-1756136836696-0e3374ebfbac?auto=format&fit=crop&q=75&w=1600', 'Run to the refuge', 'Kimbilia kwenye makimbilio', 'God is our refuge and strength. Come as you are and meet Him with us this Sunday.', 'Mungu kwetu sisi ni kimbilio na nguvu. Njoo ulivyo, ukutane naye pamoja nasi Jumapili hii.', 'Plan your visit', 'Panga kuja kwako', 'contact', 1),

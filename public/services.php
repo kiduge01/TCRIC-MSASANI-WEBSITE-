@@ -1,7 +1,8 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/includes/page.php';
-$meta = ['title' => t('services_title'), 'description' => t('services_intro') . ' ' . setting_l('address')];
+$sunday = array_map(static fn($s) => service_time($s), array_filter(timetable(), static fn($s) => (int) $s['day_of_week'] === 7));
+$meta = ['title' => t('services_title'), 'seo_title' => t('services_seo_title'), 'description' => ($sunday ? day_name(7) . ': ' . implode(', ', $sunday) . '. ' : '') . t('services_intro') . ' ' . setting_l('address')];
 require __DIR__ . '/includes/header.php';
 echo page_banner(t('services_title'));
 $full = true;

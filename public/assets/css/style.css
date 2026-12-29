@@ -526,6 +526,8 @@ article>.wrap .cover img{width:100%;aspect-ratio:16/9;object-fit:cover;border-ra
 .beliefs details[open] summary .ic{transform:rotate(180deg)}
 .beliefs details>div{padding:0 22px 22px}
 .beliefs details ol{margin:12px 0 0;padding-left:1.4em}
+.asks details h3{color:#17110f}.asks details p{margin:0;color:#3d3836}.asks .btn{margin-top:16px;border-color:#17110f;color:#17110f}
+.verse .second{margin-top:44px}.verse .second p{font-size:clamp(1.1rem,2vw,1.5rem);text-transform:none;font-family:inherit;font-weight:500;line-height:1.5}
 .beliefs details li{padding:3px 0;border-radius:0;background:none}
 .beliefs details li strong,.beliefs details p strong{display:inline;margin:0;font:inherit;font-weight:700;text-transform:none;color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.beliefs summary .ic{transition:none}}
