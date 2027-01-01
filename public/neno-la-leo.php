@@ -16,6 +16,6 @@ echo page_banner(t('scripture_label'));
 <section<?= part_tag('main') ?> class="verse dark"><div class="vbg"><?= img(setting('home_scripture_image'), '', '100vw') ?></div><div class="wrap">
   <blockquote><p><?= e(l($verse, 'text')) ?></p><cite><?= e(l($verse, 'reference')) ?></cite></blockquote>
   <?php if ($verse["text_$other"] !== ''): ?><blockquote class="second" lang="<?= $other ?>"><p><?= e($verse["text_$other"]) ?></p><cite><?= e($verse["reference_$other"]) ?></cite></blockquote><?php endif ?>
-  <p class="btns"><?= btn(url('prayer'), t('prayer_send')) . btn(url('articles'), t('nav_articles'), 'ghost') ?></p>
+  <p class="btns"><?= btn(url('prayer'), t('prayer_share')) . btn(url('articles'), t('nav_articles'), 'ghost') ?></p>
 </div></section>
 <?php require __DIR__ . '/includes/footer.php';

@@ -58,8 +58,8 @@ tone('dark');
   <div class="portrait arch tilt"><?= pastor_photo('(max-width:900px) 90vw, 520px') ?></div>
   <div>
     <?= section_head(t('welcome_label'), t('welcome_title')) ?>
-    <p class="lead"><?= e(strtok(setting_l('pastor_welcome'), "\n")) ?></p>
-    <div class="sign"><?= btn(url('pastor'), t('about_pastor_link')) ?><div class="who"><div><b><?= e(setting('pastor_name')) ?></b><span><?= e(setting_l('pastor_title')) ?></span></div></div></div>
+    <p class="lead"><?= e(t('welcome_text')) ?></p>
+    <div class="sign"><?= btn(url('pastor'), t('about_pastor_link')) ?><div class="who"><div><b><?= e(pastor_name()) ?></b><span><?= e(setting_l('pastor_title')) ?></span></div></div></div>
   </div>
 </div></section>
 <?php endif ?>
@@ -126,9 +126,9 @@ tone('dark');
 
 <?php if ($show('prayer')): tone('dark'); ?>
 <section<?= part_tag('prayer') ?> class="cta dark"><div class="vbg"><?= img(setting('home_prayer_image'), '', '100vw') ?></div><div class="wrap">
-  <?= section_head(t('prayer_label'), t('prayer_title')) ?>
-  <p class="lead"><?= e(t('prayer_intro')) ?></p>
-  <p class="btns"><?= btn(url('prayer'), t('prayer_send')) . btn(url('appointment'), t('appt_ask'), 'ghost') ?><a class="btn ghost" href="<?= e(phone_href()) ?>"><?= icon('phone') ?><span><?= e(setting('phone')) ?></span></a></p>
+  <?= section_head(t('prayer_label'), t('prayer_home_title')) ?>
+  <p class="lead"><?= e(t('prayer_home_text')) ?></p>
+  <p class="btns"><?= btn(url('prayer'), t('prayer_share')) . btn(url('appointment'), t('appt_ask'), 'ghost') ?><a class="btn ghost" href="<?= e(phone_href()) ?>"><?= icon('phone') ?><span><?= e(setting('phone')) ?></span></a></p>
   <?= online_prayer() ?>
 </div></section>
 <?php endif ?>

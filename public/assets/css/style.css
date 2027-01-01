@@ -640,3 +640,9 @@ html:not(.js) .copy button,.menu-open .ask{display:none}
 .sendit span{min-width:0}.sendit b{display:block}
 @media(max-width:900px){.givehere{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:460px){.bankcard .accno{font-size:clamp(1.7rem,10vw,2.5rem)}}
+.fnews h2{max-width:20ch}
+.fnews h2+p{margin-top:12px;max-width:46ch}
+.fnews .pillform button{display:inline-flex;align-items:center;gap:10px;width:auto;padding:0 22px;border-radius:99px;font:600 1rem/1 var(--body,inherit)}
+.sticky .lead,.pill+.lead{margin-top:18px}
+.htitle{text-wrap:balance}
+.foot .fnews h2+p{margin-top:14px}

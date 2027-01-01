@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require __DIR__ . '/includes/page.php';
 $p = page_texts()['give'] ?? not_found();
-$meta = ['title' => l($p, 'title'), 'description' => excerpt(l($p, 'body')), 'image' => $p['image']];
+$meta = ['title' => l($p, 'title'), 'description' => excerpt(preg_replace('~<h3>.*?</h3>~s', '', l($p, 'body'))), 'image' => $p['image']];
 require __DIR__ . '/includes/header.php';
 echo page_banner(l($p, 'title'));
 if (part('bank') && setting('bank_account') !== '') {

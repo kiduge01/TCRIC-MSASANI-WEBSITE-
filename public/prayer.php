@@ -24,6 +24,7 @@ echo page_banner(t('nav_prayer'));
   <form class="panel form" method="post" id="form" action="<?= e(url('prayer')) ?>#form"><?= flash_html() ?><?php if ($error): ?><p class="notice bad" role="alert"><?= e($error) ?></p><?php endif ?>
     <?= csrf_field() . honeypot() . field('name', t('f_name'), 'text', true, 'maxlength="120" autocomplete="name"') . field('phone', t('f_phone'), 'tel', true, 'maxlength="40" autocomplete="tel"') . field('email', t('f_email_opt'), 'email', false, 'maxlength="190" autocomplete="email"') . field('request', t('prayer_request'), 'textarea', true, 'maxlength="5000"') ?>
     <label class="check"><input type="checkbox" name="is_confidential" value="1"<?= isset($_POST['is_confidential']) ? ' checked' : '' ?>><span><?= e(t('prayer_confidential')) ?></span></label>
+    <p class="private"><?= icon('shield') ?><span><?= e(t('prayer_private')) ?></span></p>
     <button class="btn" type="submit"><span><?= e(t('prayer_send')) ?></span><?= icon('send') ?></button></form>
 </div></section>
 <?php require __DIR__ . '/includes/footer.php';

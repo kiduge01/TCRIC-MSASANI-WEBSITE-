@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require __DIR__ . '/includes/page.php';
 $list = with_draft('ministries', rows('SELECT * FROM ministries WHERE is_active = 1 ORDER BY sort_order, id'));
-$meta = ['title' => t('nav_ministries'), 'description' => t('ministries_intro')];
+$meta = ['title' => t('nav_ministries'), 'description' => excerpt(t('ministries_intro'))];
 require __DIR__ . '/includes/header.php';
 echo page_banner(t('nav_ministries'));
 ?>

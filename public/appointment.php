@@ -40,7 +40,7 @@ $options = static function (string $name, array $list, string $first = ''): stri
 };
 $pick = static fn(string $name, string $label, string $select, bool $need = false): string => '<div class="field"><label for="f-' . $name . '">' . e($label) . ($need ? ' <span aria-hidden="true">*</span>' : '') . '</label>' . $select . '</div>';
 $names = static fn(string $prefix, array $keys): array => array_combine($keys, array_map(static fn($k) => t($prefix . $k), $keys));
-$meta = ['title' => t('nav_appointment'), 'description' => t('appt_intro')];
+$meta = ['title' => t('nav_appointment'), 'description' => excerpt(t('appt_intro'))];
 require __DIR__ . '/includes/header.php';
 echo page_banner(t('nav_appointment'));
 ?>

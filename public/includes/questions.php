@@ -22,8 +22,8 @@ function visitor_questions(): array
         $list[] = ['week', ['times' => implode('; ', $week)], ''];
     }
     $list[] = ['book', [], btn(url('appointment'), t('appt_ask'), 'ghost')];
-    $list[] = ['pastor', ['name' => setting('pastor_name'), 'title' => setting_l('pastor_title')], btn(url('pastor'), t('about_pastor_link'), 'ghost')];
-    $list[] = ['prayer', ['phone' => setting('phone')], btn(url('prayer'), t('prayer_send'), 'ghost')];
+    $list[] = ['pastor', ['name' => pastor_name(), 'title' => setting_l('pastor_title')], btn(url('pastor'), t('about_pastor_link'), 'ghost')];
+    $list[] = ['prayer', ['phone' => setting('phone')], btn(url('prayer'), t('prayer_share'), 'ghost')];
     $list[] = [setting('bank_account') !== '' ? 'give' : 'give_only', ['phone' => setting('phone')], btn(url('give'), t('nav_give'), 'ghost')];
     $out = [];
     foreach ($list as [$key, $vars, $link]) {

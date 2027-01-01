@@ -21,7 +21,7 @@ require __DIR__ . '/includes/header.php';
 echo page_banner(t('nav_contact'));
 ?>
 <section<?= part_tag('main') ?> class="sec light"><div class="wrap"><div class="split top">
-  <div><?= section_head(t('contact_label'), t('contact_title')) ?><p class="lead"><?= e(t('contact_intro')) ?></p><?= btn(safe_link(setting('map_link')), t('directions')) ?> <?= btn(url('appointment'), t('appt_ask'), 'ghost') ?><?= social_links('social big') ?></div>
+  <div><?= section_head(t('contact_label'), t('contact_title')) ?><p class="lead"><?= e(t('contact_intro')) ?></p><p><?= e(t('visit_text')) ?></p><p class="btns"><?= btn(safe_link(setting('map_link')), t('directions')) ?><?= btn(url('appointment'), t('appt_ask'), 'ghost') ?></p><?= social_links('social big') ?></div>
   <form class="panel form" method="post" id="form" action="<?= e(url('contact')) ?>#form"><h2><?= e(t('contact_form_title')) ?></h2><?= flash_html() ?><?php if ($error): ?><p class="notice bad" role="alert"><?= e($error) ?></p><?php endif ?>
     <?= csrf_field() . honeypot() . field('name', t('f_name'), 'text', true, 'maxlength="120" autocomplete="name"') ?><div class="two"><?= field('phone', t('f_phone'), 'tel', false, 'maxlength="40" autocomplete="tel"') . field('email', t('f_email_opt'), 'email', false, 'maxlength="190" autocomplete="email"') ?></div><?= field('subject', t('f_subject'), 'text', false, 'maxlength="190"') . field('message', t('f_message'), 'textarea', true, 'maxlength="5000"') ?>
     <button class="btn" type="submit"><span><?= e(t('f_send')) ?></span><?= icon('send') ?></button></form></div>

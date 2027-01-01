@@ -106,7 +106,7 @@ header('Content-Type: text/html; charset=utf-8');
 <div class="loader" aria-hidden="true"><img src="<?= e(logo_url()) ?>" alt=""></div>
 <header class="site-head" id="top">
   <div class="wrap bar">
-    <a class="brand" href="<?= e(url('')) ?>"><img src="<?= e(logo_url()) ?>" alt="<?= e(setting('church_short')) ?>"><span class="bname"><?= e(preg_replace('/ International Church$/', '', $church)) ?><small><?= str_ends_with($church, ' International Church') ? 'International Church' : '' ?></small></span></a>
+    <a class="brand" href="<?= e(url('')) ?>"><img src="<?= e(logo_url()) ?>" alt="<?= e(setting('church_short')) ?>"><span class="bname"><?= e(preg_replace('/ International Church$/', '', $church)) ?> <small><?= str_ends_with($church, ' International Church') ? 'International Church' : '' ?></small></span></a>
     <nav class="nav" id="nav" aria-label="<?= e(t('menu')) ?>">
       <ul>
       <?php foreach ($nav as $href => $item): ?>
@@ -121,7 +121,7 @@ header('Content-Type: text/html; charset=utf-8');
       <?= btn(url('prayer'), t('nav_prayer'), 'navcta') ?>
     </nav>
     <div class="tools">
-      <?php if (part('nav-app', 'common')): ?><a class="appbtn" href="<?= e(url('app')) ?>" data-app-open data-install><?= icon('download') ?><span><?= e(t('nav_app')) ?></span></a><?php endif ?>
+      <?php if (part('nav-app', 'common')): ?><a class="appbtn" href="<?= e(url('app')) ?>" data-app-open data-install><?= icon('download') ?><span><?= e(t('nav_app_button')) ?></span></a><?php endif ?>
       <a class="round" href="<?= e(url('search')) ?>" aria-label="<?= e(t('search')) ?>"><?= icon('search') ?></a>
       <div class="langs" role="group" aria-label="<?= e(t('language')) ?>"><a href="<?= e($langUrl('en')) ?>" hreflang="en" lang="en" aria-label="English"<?= lang() === 'en' ? ' aria-current="true"' : '' ?>>EN</a><a href="<?= e($langUrl('sw')) ?>" hreflang="sw" lang="sw" aria-label="Kiswahili"<?= lang() === 'sw' ? ' aria-current="true"' : '' ?>>SW</a></div>
       <?= btn(url('prayer'), t('nav_prayer'), 'topcta') ?>

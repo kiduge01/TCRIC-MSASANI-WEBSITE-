@@ -5,14 +5,14 @@ $count = visits_on() && http_response_code() < 400 && (!draft('marks') || page_n
 <footer class="foot dark">
   <div class="wrap">
     <?php if (part('newsletter', 'common')): ?><div class="fnews" id="newsletter"<?= part_tag('newsletter', 'common') ?>>
-      <h2><?= e(t('news_letter_title')) ?></h2>
+      <div><h2><?= e(t('news_letter_title')) ?></h2><p><?= e(t('news_letter_text')) ?></p></div>
       <div>
         <form action="<?= e(url('newsletter')) ?>" method="post" class="pillform">
           <?= csrf_field() . honeypot() ?>
           <input type="hidden" name="back" value="<?= e(strtok($_SERVER['REQUEST_URI'] ?? '', '#')) ?>">
           <label class="sr" for="nl-email"><?= e(t('news_letter_hint')) ?></label>
           <input id="nl-email" type="email" name="email" required maxlength="190" autocomplete="email" placeholder="<?= e(t('news_letter_hint')) ?>">
-          <button type="submit" aria-label="<?= e(t('news_letter_button')) ?>"><?= icon('send') ?></button>
+          <button type="submit"><span><?= e(t('news_letter_button')) ?></span><?= icon('send') ?></button>
         </form>
         <?php if ($fl): ?><p class="notice <?= $fl[0] === 'ok' ? 'ok' : 'bad' ?>" role="status"><?= e($fl[1]) ?></p><?php endif ?>
       </div>

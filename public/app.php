@@ -2,7 +2,7 @@
 /** How to install the website as an app. */
 declare(strict_types=1);
 require_once __DIR__ . '/includes/page.php';
-$meta = ['title' => t('nav_app'), 'description' => t('app_intro')];
+$meta = ['title' => t('nav_app'), 'description' => excerpt(t('app_intro'))];
 require __DIR__ . '/includes/header.php';
 echo page_banner(t('nav_app'));
 ?>

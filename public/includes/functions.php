@@ -325,6 +325,13 @@ function church_position(): array
     return preg_match('/!2d(-?[\d.]+)!3d(-?[\d.]+)/', setting('map_embed'), $m) ? ['@type' => 'GeoCoordinates', 'latitude' => (float) $m[2], 'longitude' => (float) $m[1]] : [];
 }
 
+/** The pastor's name, with the title in the language of the page: Pastor, Mchungaji. */
+function pastor_name(): string
+{
+    $name = setting('pastor_name');
+    return lang() === 'sw' && !draft('marks') ? preg_replace('/^Pastor\s+/i', 'Mchungaji ', $name) : $name;
+}
+
 /** The church zones, each with the ushers who may be shown to visitors. Empty until update.sql has added the tables. */
 function zones(): array
 {

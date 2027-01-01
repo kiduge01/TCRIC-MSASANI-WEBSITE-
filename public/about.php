@@ -9,7 +9,7 @@ echo page_banner(t('about_title'));
 ?>
 <section<?= part_tag('main') ?> class="sec light"><div class="wrap split">
   <div><?= section_head(t('about_label'), l($pg('history'), 'title')) ?><div class="prose"><?= rich(l($pg('history'), 'body')) ?></div>
-    <div class="sign"><?= btn(url('pastor'), t('about_pastor_link')) ?><div class="who"><div><b><?= e(setting('pastor_name')) ?></b><span><?= e(setting_l('pastor_title')) ?></span></div></div></div></div>
+    <div class="sign"><?= btn(url('pastor'), t('about_pastor_link')) ?><div class="who"><div><b><?= e(pastor_name()) ?></b><span><?= e(setting_l('pastor_title')) ?></span></div></div></div></div>
   <div class="portrait arch tilt"><?= $pg('history')['image'] ? img($pg('history')['image'], l($pg('history'), 'title'), '(max-width:900px) 90vw, 520px') : pastor_photo('(max-width:900px) 90vw, 520px') ?></div>
 </div></section>
 <?php if (part('values')): ?><section<?= part_tag('values') ?> class="sec dark"><div class="wrap">
